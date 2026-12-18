@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#00563F" id="metaThemeColor" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>SIAP PW IPNU DIY — Administrasi Persuratan</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --p950: #013A2A;
+      --p900: #00563F;
+      --p700: #0A8761;
+      --acc: #10B981;
+      --sb-top: #005A42;
+      --sb-mid: #004634;
+      --sb-bot: #003627;
+      --bg-light: #F3F6F5;
+      --surface: #FFFFFF;
+      --border: #E2EAE6;
+      --text: #0F172A;
+      --muted: #64748B;
+      --input-bg: #F8FBFA;
+      --soft-bg: #F4F8F6;
+      --amber-border: #F2C94C;
+    }
+    body.dark {
+      --bg-light: #0A1310;
+      --surface: #111D19;
+      --border: #21362E;
+      --text: #ECFDF5;
+      --muted: #94A3B8;
+      --input-bg: #0C1613;
+      --soft-bg: #162620;
+      --amber-border: #92670C;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg-light);
+      color: var(--text);
+      margin: 0;
+      transition: background .2s, color .2s;
+    }
+    .sidebar-grad { background: linear-gradient(180deg, var(--sb-top) 0%, var(--sb-mid) 58%, var(--sb-bot) 100%); }
+    .hero-grad { background: linear-gradient(150deg, var(--sb-top) 0%, var(--p900) 52%, var(--sb-bot) 100%); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 1px 2px rgba(0, 56, 40, 0.03), 0 4px 12px rgba(0, 56, 40, 0.02);
+    }
+    .card-amber { border-color: var(--amber-border) !important; box-shadow: 0 1px 3px rgba(217, 155, 14, 0.09); }
+    body.compact .card { border-radius: 11px; }
+    body.compact .pad-card { padding: 14px !important; }
+    .soft-box { background: var(--soft-bg); border: 1px solid var(--border); border-radius: 11px; }
+    .tile-btn {
+      background: var(--soft-bg); border: 1px solid var(--border); border-radius: 11px;
+      transition: all .15s; text-decoration: none;
+    }
+    .tile-btn:hover { border-color: var(--p700); background: var(--surface); transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,86,63,.07); }
+    .muted { color: var(--muted); }
+    .inp {
+      width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px;
+      font-size: 13px; background: var(--input-bg); color: var(--text); outline: none; transition: .15s;
+    }
+    .inp:focus { background: var(--surface); border-color: var(--p700); box-shadow: 0 0 0 3px rgba(10,135,97,.14); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: .15s; text-decoration: none;
+    }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+    .btn-primary { background: var(--p700); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--p900); }
+    .btn-wa { background: #16A34A; color: #fff; }
+    .btn-wa:hover:not(:disabled) { background: #15803D; }
+    .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-outline:hover:not(:disabled) { background: var(--soft-bg); }
+    .btn-soft-amber { background: #FEF3C7; color: #92400E; border-color: #FDE68A; }
+    .btn-xs { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; gap: 11px; padding: 10px 13px;
+      border-radius: 10px; font-size: 13px; font-weight: 500; color: rgba(255,255,255,.82);
+      transition: .15s; text-align: left; white-space: nowrap;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
+    .nav-btn.active { background: rgba(255,255,255,.17); color: #fff; font-weight: 600; border: 1px solid rgba(255,255,255,.12); }
+    .sb-profile-card { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; }
+
+    /* Sidebar buka/tutup responsif */
+    #sidebar {
+      width: 256px; transition: width .22s ease, transform .22s ease, opacity .18s ease;
+    }
+    @media (min-width: 1024px) {
+      #sidebar { position: sticky; top: 0; height: 100vh; transform: translateX(0) !important; flex-shrink: 0; }
+      body.sb-closed #sidebar { width: 0 !important; opacity: 0; overflow: hidden; border: 0; pointer-events: none; }
+    }
+    @media (max-width: 1023px) {
+      #sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 40; transform: translateX(-100%); }
+      #sidebar.mob-open { transform: translateX(0); }
+    }
+
+    .kpi-icon-mint { background: #E5F6EE; color: #0A8761; }
+    .kpi-icon-amber { background: #FEF5DA; color: #D4920A; }
+    .kpi-pill-mint { background: #E5F6EE; color: #087251; }
+    .kpi-pill-gray { background: #EFF4F2; color: #475569; }
+    .kpi-pill-amber { background: #FEF3C7; color: #B45309; }
+    body.dark .kpi-icon-mint { background: rgba(16,185,129,.16); color: #34D399; }
+    body.dark .kpi-icon-amber { background: rgba(245,158,11,.16); color: #FBBF24; }
+    body.dark .kpi-pill-mint { background: rgba(16,185,129,.18); color: #6EE7B7; }
+    body.dark .kpi-pill-gray { background: #1E2E28; color: #CBD5E1; }
+    body.dark .kpi-pill-amber { background: rgba(245,158,11,.18); color: #FCD34D; }
+
+    .step-chip { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #EFF4F2; color: #475569; white-space: nowrap; }
+    .step-ok { background: #DCFCE7; color: #047857; }
+    .step-warn { background: #FEF3C7; color: #B45309; }
+    .step-info { background: #E0E7FF; color: #4338CA; }
+    body.dark .step-chip { background: #1C2D27; color: #CBD5E1; }
+    body.dark .step-ok { background: rgba(16,185,129,.22); color: #6EE7B7; }
+    body.dark .step-warn { background: rgba(245,158,11,.22); color: #FCD34D; }
+    body.dark .step-info { background: rgba(99,102,241,.22); color: #A5B4FC; }
+
+    .tbl th { font-size: 11.5px; color: var(--muted); font-weight: 600; text-align: left; padding: 10px 13px; border-bottom: 1px solid var(--border); background: var(--surface); white-space: nowrap; }
+    .tbl td { font-size: 12.5px; padding: 11px 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .tbl tr:last-child td { border-bottom: none; }
+    .tbl tbody tr.clickable { cursor: pointer; transition: background .12s; }
+    .tbl tbody tr.clickable:hover { background: var(--soft-bg); }
+    .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: rgba(148,163,184,.5); border-radius: 999px; }
+    .switch { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
+    .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .switch-track { width: 38px; height: 21px; background: #CBD5E1; border-radius: 999px; transition: .18s; position: relative; }
+    .switch-track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 15px; height: 15px; border-radius: 999px; background: #fff; transition: .18s; box-shadow: 0 1px 2px rgba(0,0,0,.22); }
+    .switch input:checked + .switch-track { background: var(--p700); }
+    .switch input:checked + .switch-track::after { transform: translateX(17px); }
+    .spin { width: 15px; height: 15px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 999px; animation: sp .65s linear infinite; display: inline-block; }
+    @keyframes sp { to { transform: rotate(360deg); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn .2s ease-out; }
+    .topbar-surface { background: var(--surface); border-color: var(--border); }
+    body.dark .modal-surface { background: var(--surface) !important; color: var(--text) !important; border: 1px solid var(--border); }
+    body.dark .btn-soft-amber { background: #451A03; color: #FDE68A; border-color: #92400E; }
+  </style>
+</head>
+<body>
+
+  <!-- LAYAR MAINTENANCE -->
+  <div id="maintenanceView" class="hidden min-h-screen hero-grad text-white flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-white/10 backdrop-blur border border-white/20 rounded-3xl p-7 text-center space-y-4 fade-in">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 text-2xl font-bold">!</div>
+      <h1 id="maintTitle" class="text-xl font-extrabold">Sistem Sedang Dalam Pemeliharaan</h1>
+      <p id="maintMsg" class="text-sm text-emerald-100/90 leading-relaxed"></p>
+      <div class="flex flex-col sm:flex-row gap-2 justify-center pt-2">
+        <button onclick="location.reload()" class="btn bg-white text-slate-900">Muat Ulang</button>
+        <a id="maintWaBtn" href="#" target="_blank" rel="noopener" class="btn btn-wa hidden">Hubungi Admin via WA</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- HALAMAN LOGIN / DAFTAR / OTP -->
+  <div id="authView" class="min-h-screen grid lg:grid-cols-12">
+    <div class="lg:col-span-5 hero-grad text-white p-6 sm:p-10 lg:p-12 flex flex-col justify-between gap-8">
+      <div class="space-y-8">
+        <div id="authHeroBrand" class="flex items-center gap-3"></div>
+        <div class="space-y-4">
+          <span id="authOrgPill" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/10 border border-white/20 text-emerald-100">PW IPNU DIY</span>
+          <h1 id="authHeadline" class="text-2xl sm:text-3xl font-extrabold leading-tight"></h1>
+          <p id="authDesc" class="text-sm text-emerald-100/85 leading-relaxed"></p>
+        </div>
+        <ul id="authPoints" class="space-y-3 text-sm text-emerald-50/95"></ul>
+      </div>
+      <div class="space-y-3">
+        <div id="authWaHelpBox" class="hidden rounded-2xl bg-white/10 border border-white/15 p-4 space-y-2">
+          <div id="authWaHelpTitle" class="text-xs font-bold text-white"></div>
+          <p id="authWaHelpDesc" class="text-[11px] text-emerald-100/80 leading-relaxed"></p>
+          <a id="authWaHelpLink" href="#" target="_blank" rel="noopener" class="btn btn-wa btn-xs">Hubungi Admin via WA</a>
+        </div>
+        <div id="authFooter" class="text-[11px] text-emerald-200/75"></div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-7 flex flex-col items-center justify-center p-5 sm:p-8 lg:p-12">
+      <div class="w-full max-w-md space-y-4 fade-in">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" id="apiStatusBadge" onclick="openApiConfigModal()" class="badge bg-amber-100 text-amber-800 border border-amber-200 cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Demo
+          </button>
+          <button type="button" onclick="toggleDarkMode()" class="btn btn-outline btn-xs" title="Tema Gelap/Terang">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+        <div id="authAnnounce" class="hidden"></div>
+        <div class="card p-6 sm:p-7 space-y-5">
+          <div id="authTabs" class="grid grid-cols-2 p-1 rounded-xl soft-box gap-1">
+            <button id="tabLoginBtn" type="button" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs font-bold transition"></button>
+            <button id="tabRegisterBtn" type="button" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-xs font-bold transition"></button>
+          </div>
+          <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+            <div><label id="lblLoginEmail" class="block text-xs font-semibold mb-1.5"></label><input id="loginEmail" type="email" class="inp" required autocomplete="email" /></div>
+            <div><label id="lblLoginPass" class="block text-xs font-semibold mb-1.5"></label><input id="loginPass" type="password" class="inp" required autocomplete="current-password" /></div>
+            <button id="loginBtn" type="submit" class="btn btn-primary w-full py-2.5"></button>
+            <div id="demoQuickBox" class="pt-3 border-t space-y-2" style="border-color:var(--border);">
+              <div class="text-[11px] font-semibold muted text-center">Uji Coba Cepat (Mode Demo Lokal)</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="demoQuickLogin('PW_DIY')" class="btn btn-outline btn-xs">Demo Akun PW</button>
+                <button type="button" onclick="demoQuickLogin('PC_SLEMAN')" class="btn btn-outline btn-xs">Demo Akun PC</button>
+              </div>
+            </div>
+          </form>
+          <form id="registerForm" onsubmit="handleRegisterSubmit(event)" class="hidden space-y-3.5">
+            <div id="regClosedBox" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium"></div>
+            <div id="regFullBox" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-medium"></div>
+            <div id="regFieldsWrap" class="space-y-3.5">
+              <div><label id="lblRegEntity" class="block text-xs font-semibold mb-1"></label><select id="regEntity" class="inp" required></select><p id="hintRegEntity" class="text-[11px] muted mt-1"></p></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label id="lblRegEmail" class="block text-xs font-semibold mb-1"></label><input id="regEmail" type="email" class="inp" required /></div>
+                <div><label id="lblRegPass" class="block text-xs font-semibold mb-1"></label><input id="regPass" type="password" class="inp" minlength="6" placeholder="Min. 6 karakter" required /></div>
+              </div>
+              <div class="soft-box p-3 space-y-2.5">
+                <div class="flex items-center justify-between gap-2"><div id="lblRegWaTitle" class="text-xs font-bold"></div><button type="button" onclick="addRegWaRow('Pengurus',false)" class="text-[11px] font-bold" style="color:var(--p700);">+ Tambah WA</button></div>
+                <p id="hintRegWa" class="text-[11px] muted"></p>
+                <div id="regWaList" class="space-y-2"></div>
+              </div>
+              <button id="regBtn" type="submit" class="btn btn-primary w-full py-2.5"></button>
+            </div>
+          </form>
+          <div id="otpBox" class="hidden space-y-4">
+            <div class="text-center space-y-1">
+              <h2 id="otpTitle" class="text-base font-extrabold"></h2>
+              <p id="otpDesc" class="text-xs muted"></p>
+              <p id="otpPhoneHint" class="text-xs font-bold"></p>
+            </div>
+            <form onsubmit="handleVerifyOtpSubmit(event)" class="space-y-3">
+              <input id="otpCode" class="inp text-center text-xl font-extrabold tracking-[0.35em]" maxlength="6" placeholder="000000" required />
+              <button id="otpVerifyBtn" type="submit" class="btn btn-primary w-full py-2.5"></button>
+            </form>
+            <div class="flex items-center justify-between text-xs">
+              <button id="otpResendBtn" type="button" onclick="handleResendOtp()" class="font-semibold" style="color:var(--p700);"></button>
+              <button id="otpBackBtn" type="button" onclick="backFromOtp()" class="muted font-semibold hover:underline"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="appView" class="hidden min-h-screen flex">
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden" onclick="closeMobileSidebar()"></div>
+
+    <!-- SIDEBAR (bisa ditutup di desktop & HP) -->
+    <aside id="sidebar" class="sidebar-grad text-white flex flex-col">
+      <div class="p-4 pb-3 border-b border-white/10 flex items-start justify-between gap-2 min-w-[256px]">
+        <div id="sidebarBrand" class="flex items-center gap-2.5 min-w-0"></div>
+        <button type="button" onclick="toggleSidebar()" class="p-1.5 rounded-lg hover:bg-white/15 text-emerald-100 shrink-0" title="Tutup sidebar" aria-label="Tutup sidebar">
+          <svg class="hidden lg:block" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></svg>
+          <svg class="lg:hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav id="sidebarNav" class="flex-1 p-3 space-y-1 overflow-y-auto scroll-thin min-w-[256px]"></nav>
+
+      <div class="p-3 space-y-2 min-w-[256px]">
+        <a id="sidebarSopLink" href="#" target="_blank" rel="noopener" class="hidden w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span id="sidebarSopLabel" class="truncate">Panduan / SOP</span>
+        </a>
+        <div class="sb-profile-card p-3 flex items-center gap-2.5">
+          <div id="sidebarProfileAvatar" class="w-9 h-9 rounded-full bg-white/20 border border-white/25 flex items-center justify-center font-extrabold text-xs shrink-0">PW</div>
+          <div class="min-w-0 flex-1">
+            <div id="sidebarProfileRole" class="text-xs font-bold truncate leading-tight">Sekretaris Wilayah</div>
+            <div id="sidebarProfileOrg" class="text-[10.5px] text-emerald-100/80 truncate">PW IPNU DIY</div>
+            <div class="flex items-center gap-1.5 text-[10px] text-emerald-300 mt-0.5"><span id="sidebarConnDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span id="sidebarConnText" class="truncate">Aktif / Terhubung</span></div>
+          </div>
+          <button type="button" onclick="forceLogout()" title="Keluar" class="p-1.5 rounded-lg hover:bg-red-500/70 text-emerald-100 shrink-0" aria-label="Keluar">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- KONTEN KANAN -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Topbar Putih Seperti Foto -->
+      <header class="topbar-surface sticky top-0 z-20 border-b px-4 lg:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 flex-1 min-w-0">
+          <button type="button" onclick="toggleSidebar()" class="p-2 rounded-lg border shrink-0 hover:opacity-80" style="border-color:var(--border); background:var(--surface);" title="Buka / Tutup Sidebar" aria-label="Buka atau tutup sidebar">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+          </button>
+          <div class="relative flex-1 max-w-md hidden sm:block">
+            <svg class="absolute left-3 top-1/2 -translate-y-1/2 muted" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="searchInput" type="search" class="inp pl-9 py-2 text-xs rounded-xl" onkeydown="if(event.key==='Enter') handleGlobalSearch(this.value)" />
+          </div>
+          <span id="mobileTopTitle" class="sm:hidden font-extrabold text-sm truncate">SIAP</span>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div id="topDatePill" class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-medium" style="border-color:var(--border); background:var(--surface);"></div>
+          <button id="topBellBtn" type="button" onclick="navigate('disposisi')" class="relative p-2 rounded-xl border hover:opacity-80" style="border-color:var(--border); background:var(--surface);" title="Antrean Disposisi & Verifikasi" aria-label="Notifikasi">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="topBellDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-500"></span>
+          </button>
+          <button id="topCreateBtn" onclick="openCreateSuratModal()" class="btn btn-primary btn-xs sm:text-xs sm:px-3.5 sm:py-2 rounded-xl">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            <span class="hidden md:inline" id="topCreateLabel">Buat Surat Baru</span>
+          </button>
+          <div class="hidden md:flex items-center gap-2 pl-2 border-l" style="border-color:var(--border);">
+            <div class="leading-tight text-right">
+              <div id="topProfileName" class="text-xs font-bold truncate max-w-[130px]">Sekretariat</div>
+              <div id="topProfileOrg" class="text-[10.5px] muted truncate max-w-[130px]">PW IPNU DIY</div>
+            </div>
+            <div id="topProfileAvatar" class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-extrabold flex items-center justify-center shrink-0">PW</div>
+          </div>
+        </div>
+      </header>
+
+      <div id="appAnnounce" class="px-4 lg:px-6 pt-4 hidden"></div>
+      <main id="mainContent" class="flex-1 p-4 lg:p-6 max-w-[1440px] w-full mx-auto space-y-4"></main>
+    </div>
+  </div>
+
+  <!-- MODAL & TOAST -->
+  <div id="modalRoot" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/55 backdrop-blur-[1px]"></div>
+  <div id="toastRoot" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <script>
+    /* ============================================================
+     * Tempel URL Web App (/exec) dari Google Apps Script di sini:
+     * Contoh: var DEFAULT_API_URL = 'https://script.google.com/macros/s/.../exec';
+     * ============================================================ */
+    var DEFAULT_API_URL = '';
+
+    var DEFAULT_UI = {
+      app_short: 'SIAP',
+      app_subtitle: 'Sistem Istimewa Administrasi Persuratan',
+      app_org_badge: 'PW IPNU DIY',
+      app_logo_text: 'IPNU',
+      browser_title: 'SIAP PW IPNU DIY — Administrasi Persuratan',
+      location_label: 'Yogyakarta, DIY',
+      theme_primary_950: '#013A2A',
+      theme_primary_900: '#00563F',
+      theme_primary_700: '#0A8761',
+      theme_accent_500: '#10B981',
+      theme_sidebar_top: '#005A42',
+      theme_sidebar_mid: '#004634',
+      theme_sidebar_bot: '#003627',
+      theme_bg_light: '#F3F6F5',
+      default_lang: 'id',
+      footer_text: 'SIAP PW IPNU DIY • Pendaftaran terkunci 1 akun per organisasi',
+      sop_guide_label: 'Panduan / SOP',
+      sop_guide_url: '',
+      admin_wa_enabled: true,
+      admin_wa_label: 'Admin SIAP PW IPNU DIY',
+      admin_wa_help_title: 'Perlu bantuan?',
+      admin_wa_help_desc: 'Hubungi Admin jika ada kendala akun, OTP, atau penggunaan aplikasi.',
+      admin_wa_btn_text: 'Hubungi Admin',
+      admin_wa_prefill: 'Halo Admin SIAP PW IPNU DIY, saya {org} memerlukan bantuan terkait aplikasi.',
+      registration_open: true,
+      registration_closed_msg: 'Pendaftaran akun baru sementara ditutup oleh Admin.',
+      maintenance_mode: false,
+      maintenance_title: 'Sistem Sedang Dalam Pemeliharaan',
+      maintenance_message: 'SIAP PW IPNU DIY sedang diperbarui sementara waktu. Silakan coba beberapa saat lagi.',
+      announcement_enabled: false,
+      announcement_type: 'info',
+      announcement_title: 'Pengumuman Sekretariat',
+      announcement_body: '',
+      announcement_link_text: '',
+      announcement_link_url: '',
+      hero_headline: 'Tertib Surat, Arsip Rapi, Notifikasi WA Otomatis.',
+      hero_desc: 'Satu aplikasi untuk PW, 5 PC se-DIY, dan PAC (saat diaktifkan Admin). Setiap organisasi memegang 1 akun resmi dengan dukungan multi-nomor WhatsApp.',
+      hero_point_1: 'Upload & arsip PDF otomatis masuk Arsip Digital',
+      hero_point_2: 'Alur Disposisi, ACC & Log Revisi terpisah',
+      hero_point_3: 'Verifikasi OTP WhatsApp & persetujuan Admin',
+      tab_login: 'Masuk',
+      tab_register: 'Daftar Akun',
+      login_email_label: 'Email Organisasi',
+      login_email_placeholder: 'sekretariat@ipnudiy.or.id',
+      login_password_label: 'Password',
+      login_password_placeholder: 'Masukkan password',
+      login_btn: 'Masuk ke SIAP',
+      reg_full_notice: 'Semua slot akun yang dibuka sudah terdaftar. Silakan masuk atau hubungi Admin.',
+      reg_entity_label: 'Pilih Organisasi (1 Slot per Organisasi)',
+      reg_entity_hint: 'Organisasi yang sudah terdaftar otomatis hilang dari daftar.',
+      reg_email_label: 'Email',
+      reg_email_placeholder: 'sekre@pcipnu.or.id',
+      reg_password_label: 'Password (min. 6 karakter)',
+      reg_wa_title: 'Nomor WhatsApp Notifikasi (Multi-Nomor)',
+      reg_wa_hint: 'OTP dikirim ke Nomor Utama. Setelah akun di-ACC Admin, semua nomor aktif menerima notifikasi surat.',
+      reg_btn: 'Daftar & Kirim OTP WhatsApp',
+      otp_title: 'Verifikasi OTP WhatsApp',
+      otp_desc: 'Kode 6 digit telah dikirim ke nomor utama',
+      otp_btn: 'Verifikasi OTP',
+      otp_resend_btn: 'Kirim ulang OTP',
+      otp_back_btn: 'Kembali ke Login',
+      status_pending_approval_msg: 'Akun masih menunggu persetujuan (ACC) Admin.',
+      status_disabled_msg: 'Akun sedang dinonaktifkan oleh Admin.',
+      search_placeholder: 'Cari nomor surat, agenda, atau PC se-DIY...',
+      btn_create_surat: 'Buat Surat Baru',
+      top_profile_title: 'Sekretariat',
+      role_pw_label: 'Sekretaris Wilayah',
+      role_pc_label: 'Sekretaris Cabang',
+      role_pac_label: 'Sekretaris PAC',
+      conn_online_label: 'Aktif / Terhubung',
+      nav_dashboard: 'Dashboard',
+      nav_masuk: 'Surat Masuk',
+      nav_keluar: 'Surat Keluar',
+      nav_disposisi: 'Disposisi & Verif',
+      nav_sp: 'Pengesahan (SP)',
+      nav_monitoring: 'Monitoring 5 PC se-DIY',
+      nav_arsip: 'Arsip Digital',
+      nav_template: 'Template PPA IPNU',
+      nav_pengaturan: 'Pengaturan',
+      welcome_prefix: 'Selamat Datang di',
+      welcome_sub_prefix: 'Sistem Istimewa Administrasi Persuratan',
+      kpi_masuk_label: 'Surat Masuk',
+      kpi_keluar_label: 'Surat Keluar',
+      kpi_pending_label: 'Menunggu Disposisi',
+      kpi_pending_badge: 'Butuh Tinjauan',
+      kpi_sp_pw_label: 'Masa Aktif SP Cabang',
+      kpi_sp_pw_sub: 'Terverifikasi di Arsip SP',
+      kpi_sp_org_label: 'Status SP Organisasi',
+      monitoring_card_title: 'Monitoring Administrasi 5 PC se-DIY',
+      monitoring_link_text: 'Lihat detail',
+      pc_progress_title: 'Progres Surat Terbaru',
+      queue_title: 'Antrean Tinjau / Disposisi',
+      queue_link_text: 'Semua',
+      queue_empty_title: 'Semua Surat Tertinjau',
+      queue_empty_desc: 'Tidak ada antrean tinjau atau revisi saat ini.',
+      cat_chart_title: 'Kategori Surat Masuk',
+      agenda_title: 'Agenda Kesekretariatan',
+      agenda_add_btn: '+ Tambah',
+      agenda_empty: 'Belum ada agenda mendatang.',
+      quick_access_title: 'Akses Cepat',
+      wa_card_title: 'WA Gateway',
+      live_tracking_title: 'Pelacakan Surat Terbaru (Live Tracking)',
+      live_tracking_link: 'Arsip Digital →',
+      live_tracking_empty: 'Belum ada data surat.',
+      masuk_title: 'Surat Masuk',
+      masuk_desc: 'Surat dari PW/PC/PAC maupun instansi eksternal yang masuk ke akun ini.',
+      keluar_title: 'Surat Keluar',
+      keluar_desc: 'Simpan draf otomatis masuk Arsip Digital. Tekan Kirim saat siap dikirim.',
+      disposisi_title: 'Disposisi & Verifikasi',
+      disposisi_desc: 'Tinjau surat masuk (ACC / Revisi / Disposisi) dan pantau surat keluar.',
+      arsip_title: 'Arsip Digital',
+      arsip_desc: 'Seluruh surat masuk & keluar. Klik baris untuk pratinjau PDF & log.',
+      surat_empty: 'Belum ada surat pada filter ini.',
+      surat_pdf_hint: 'Otomatis tersimpan ke Arsip Digital saat Anda klik Simpan.',
+      surat_save_btn: 'Simpan ke Arsip Digital',
+      monitoring_title: 'Monitoring Pengiriman Surat 5 PC se-DIY',
+      monitoring_desc: 'Halaman ini khusus tampil di akun PW IPNU DIY.',
+      sp_title: 'Pengesahan (Arsip SP)',
+      sp_desc: 'Arsip dokumen PDF Surat Pengesahan beserta masa aktifnya.',
+      sp_empty: 'Belum ada arsip SP.',
+      template_title: 'Template PPA IPNU',
+      template_desc: 'Kumpulan template resmi yang dikelola oleh Admin.',
+      template_empty: 'Belum ada template PPA yang diunggah Admin.',
+      settings_title: 'Pengaturan',
+      settings_desc: 'Akun, tampilan, bahasa, install aplikasi PWA, dan multi-nomor WhatsApp.',
+      pwa_install_title: 'Install Aplikasi (PWA)',
+      pwa_install_desc: 'Pasang SIAP di layar utama HP/laptop.',
+      pwa_install_btn: 'Install Apl',
+      wa_modal_title: 'Status Notifikasi WA',
+      wa_modal_desc: 'Setiap surat masuk, keluar, disposisi, ACC, atau revisi otomatis mengirim notifikasi ke semua nomor WA aktif di bawah ini.',
+      wa_empty: 'Belum ada nomor WA terdaftar.',
+      categories_csv: 'Undangan, Pemberitahuan, Rekomendasi, Surat Tugas, Surat Keterangan'
+    };
+
+    var DONUT_COLORS = ['#0D6E52', '#10B981', '#EAB308', '#6366F1', '#0EA5E9', '#F97316', '#EC4899', '#64748B'];
+
+    var state = {
+      token: lsGet('siap_token'),
+      user: null,
+      page: 'dashboard',
+      ui: Object.assign({}, DEFAULT_UI),
+      logoData: '',
+      adminWaPhone: '',
+      botMode: 'SIMULASI',
+      maxPdfMb: 5,
+      directory: [],
+      categories: [],
+      suratFilters: { category: '', status: '', search: '' },
+      pendingOtp: null,
+      detailData: null,
+      detailTab: 'logs',
+      deferredInstall: null,
+      dark: lsGet('siap_dark') === '1',
+      compact: lsGet('siap_compact') === '1',
+      sbClosed: lsGet('siap_sb_closed') === '1',
+      lang: lsGet('siap_lang') || 'id',
+      demoDb: null
+    };
+
+    /* ===================== UTILITAS ===================== */
+    function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+    function esc(s) {
+      return String(s === null || s === undefined ? '' : s)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function safeUrl(u) { var s = String(u || '').trim(); return /^https?:\/\//i.test(s) ? s : '#'; }
+    function safeLogoSrc(u) {
+      var s = String(u || '').trim();
+      return (/^https:\/\//i.test(s) || /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(s)) ? s : '';
+    }
+    function ui(k) { var v = state.ui && state.ui[k]; return (v === undefined || v === null || v === '') ? DEFAULT_UI[k] : v; }
+    function getCategories() {
+      var arr = String(ui('categories_csv') || DEFAULT_UI.categories_csv).split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+      return arr.length ? arr.slice(0, 10) : ['Undangan','Pemberitahuan','Rekomendasi','Surat Tugas','Surat Keterangan'];
+    }
+    function fmtDate(iso) {
+      if (!iso) return '-';
+      var d = new Date(iso);
+      return isNaN(d.getTime()) ? String(iso) : d.toLocaleDateString(state.lang === 'en' ? 'en-GB' : 'id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+    function fmtShortDay(iso) {
+      if (!iso) return '-';
+      var d = new Date(iso);
+      return isNaN(d.getTime()) ? String(iso) : d.toLocaleDateString(state.lang === 'en' ? 'en-GB' : 'id-ID', { day: 'numeric', month: 'short' });
+    }
+    function fmtDateTime(iso) {
+      if (!iso) return '-';
+      var d = new Date(iso);
+      return isNaN(d.getTime()) ? String(iso) : d.toLocaleString(state.lang === 'en' ? 'en-GB' : 'id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+    function fmtTopDate() {
+      var now = new Date();
+      var day = now.toLocaleDateString(state.lang === 'en' ? 'en-GB' : 'id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+      return day + ' | ' + ui('location_label');
+    }
+    function roleLabel(lv) {
+      var u = String(lv || '').toUpperCase();
+      return u === 'PW' ? ui('role_pw_label') : (u === 'PC' ? ui('role_pc_label') : ui('role_pac_label'));
+    }
+    function statusBadge(st) {
+      var s = String(st || '').toUpperCase();
+      var m = { DRAFT:'bg-slate-200 text-slate-700', TERKIRIM:'bg-sky-100 text-sky-800', DISPOSISI:'bg-indigo-100 text-indigo-800', ACC:'bg-emerald-100 text-emerald-800', REVISI:'bg-amber-100 text-amber-800', AKTIF:'bg-emerald-100 text-emerald-800', 'BELUM ADA':'bg-slate-200 text-slate-700', OPEN:'bg-amber-100 text-amber-800', RESOLVED:'bg-emerald-100 text-emerald-800' };
+      return '<span class="badge ' + (m[s] || 'bg-slate-100 text-slate-700') + '">' + esc(s || '-') + '</span>';
+    }
+    function trackingFlowHtml(status) {
+      var s = String(status || '').toUpperCase();
+      var arr = '<span class="muted text-[10px] mx-0.5">→</span>';
+      if (s === 'ACC') return '<span class="step-chip">Diajukan</span>' + arr + '<span class="step-chip">Verifikasi</span>' + arr + '<span class="step-chip">Disposisi</span>' + arr + '<span class="step-chip step-ok">✓ Selesai (ACC)</span>';
+      if (s === 'DISPOSISI') return '<span class="step-chip">Diajukan</span>' + arr + '<span class="step-chip">Verifikasi</span>' + arr + '<span class="step-chip step-info">Disposisi</span>';
+      if (s === 'REVISI') return '<span class="step-chip">Diajukan</span>' + arr + '<span class="step-chip step-warn">↻ Perlu Revisi</span>';
+      if (s === 'TERKIRIM') return '<span class="step-chip">Diajukan</span>' + arr + '<span class="step-chip">Verifikasi</span>' + arr + '<span class="step-chip step-warn">Menunggu Tinjau</span>';
+      return '<span class="step-chip">Draf (Belum Dikirim)</span>';
+    }
+    function waAdminHref() {
+      var ph = String(state.adminWaPhone || '').replace(/\D/g, '');
+      if (ph.indexOf('0') === 0) ph = '62' + ph.slice(1);
+      if (!ph) return '';
+      var org = state.user ? state.user.entity_name : 'Pengunjung';
+      var txt = String(ui('admin_wa_prefill') || '').replace(/\{org\}/g, org);
+      return 'https://wa.me/' + ph + (txt ? '?text=' + encodeURIComponent(txt) : '');
+    }
+    function brandLogoHtml(sizeCls, rounded) {
+      var src = safeLogoSrc(state.logoData);
+      if (src) return '<img src="' + esc(src) + '" alt="Logo" class="' + (sizeCls || 'w-10 h-10') + ' ' + (rounded || 'rounded-full') + ' object-contain bg-white p-0.5 shrink-0" />';
+      return '<div class="' + (sizeCls || 'w-10 h-10') + ' ' + (rounded || 'rounded-full') + ' bg-emerald-400/20 border-2 border-yellow-300/80 flex items-center justify-center font-extrabold text-[10px] text-white shrink-0">' + esc(ui('app_logo_text')) + '</div>';
+    }
+    function iconSvg(path, size) {
+      return '<svg class="shrink-0" width="' + (size || 16) + '" height="' + (size || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg>';
+    }
+    function opt(v, l, cur) { return '<option value="' + esc(v) + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(l) + '</option>'; }
+    function toast(msg, type) {
+      var cls = { ok:'bg-emerald-900 text-white border-emerald-700', err:'bg-red-700 text-white border-red-800', warn:'bg-amber-500 text-slate-950 border-amber-600' }[type] || 'bg-emerald-900 text-white border-emerald-700';
+      var el = document.createElement('div');
+      el.className = 'pointer-events-auto border rounded-xl px-4 py-3 text-xs font-semibold shadow-lg fade-in flex items-start gap-2 ' + cls;
+      el.innerHTML = '<span class="flex-1 leading-relaxed">' + esc(msg) + '</span><button class="opacity-75 hover:opacity-100" onclick="this.parentElement.remove()">✕</button>';
+      document.getElementById('toastRoot').appendChild(el);
+      setTimeout(function () { if (el.parentNode) el.remove(); }, 4200);
+    }
+    function openModal(title, html, maxW) {
+      var root = document.getElementById('modalRoot');
+      root.innerHTML = '<div class="modal-surface bg-white rounded-2xl shadow-2xl w-full ' + (maxW || 'max-w-xl') + ' max-h-[90vh] flex flex-col overflow-hidden fade-in">' +
+        '<div class="px-5 py-4 border-b flex items-center justify-between gap-3" style="border-color:var(--border);"><h3 class="font-bold text-sm sm:text-base truncate">' + esc(title) + '</h3>' +
+        '<button type="button" class="w-8 h-8 rounded-lg hover:bg-slate-200/40 muted font-bold" onclick="closeModal()">✕</button></div>' +
+        '<div class="p-5 overflow-y-auto scroll-thin">' + html + '</div></div>';
+      root.classList.remove('hidden'); root.classList.add('flex');
+    }
+    function closeModal() { var r = document.getElementById('modalRoot'); r.classList.add('hidden'); r.classList.remove('flex'); r.innerHTML = ''; }
+    document.getElementById('modalRoot').addEventListener('click', function (e) { if (e.target === e.currentTarget) closeModal(); });
+    function fileToBase64(file) {
+      return new Promise(function (resolve, reject) {
+        var r = new FileReader(); r.onload = function () { resolve(String(r.result || '')); }; r.onerror = function () { reject(new Error('Gagal membaca file.')); }; r.readAsDataURL(file);
+      });
+    }
+
+    /* ===================== SIDEBAR TOGGLE (DESKTOP & HP) ===================== */
+    function toggleSidebar() {
+      var sb = document.getElementById('sidebar');
+      var bd = document.getElementById('sidebarBackdrop');
+      if (window.innerWidth >= 1024) {
+        state.sbClosed = !state.sbClosed;
+        lsSet('siap_sb_closed', state.sbClosed ? '1' : '0');
+        document.body.classList.toggle('sb-closed', state.sbClosed);
+      } else {
+        var willOpen = !sb.classList.contains('mob-open');
+        sb.classList.toggle('mob-open', willOpen);
+        bd.classList.toggle('hidden', !willOpen);
+      }
+    }
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('mob-open');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    }
+
+    /* ===================== API & DEMO STORE ===================== */
+    function getApiUrl() { return (lsGet('siap_api_url') || DEFAULT_API_URL || '').trim(); }
+    function isDemo() { return !getApiUrl(); }
+
+    async function apiCall(action, payload) {
+      var body = Object.assign({ action: action }, payload || {});
+      if (state.token && !body.token) body.token = state.token;
+      if (isDemo()) return demoApiRouter(body);
+
+      var resp = await fetch(getApiUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+      var data;
+      try { data = await resp.json(); } catch (e) { throw new Error('Respons server tidak valid. Cek URL /exec.'); }
+      if (!data.ok && data.code === 'UNAUTHORIZED' && action !== 'login') {
+        state.token = ''; state.user = null; lsDel('siap_token'); showAuthView(); toast('Sesi berakhir. Silakan masuk kembali.', 'warn');
+      }
+      if (!data.ok) { var err = new Error(data.error || 'Terjadi kesalahan.'); err.code = data.code; err.data = data; throw err; }
+      return data;
+    }
+
+    function loadDemoStore() {
+      if (state.demoDb) return state.demoDb;
+      try { var sv = JSON.parse(lsGet('siap_demo_db_v3') || 'null'); if (sv && sv.entities) { state.demoDb = sv; return sv; } } catch (e) {}
+      var d0 = new Date(), d1 = new Date(Date.now()+86400000*2), d2 = new Date(Date.now()+86400000*5);
+      var today = d0.toISOString();
+      var seed = {
+        entities: [
+          { entity_id:'PW_DIY', name:'PW IPNU DIY', level:'PW', parent_id:'', code_slug:'PW', is_active:true, sort_order:1 },
+          { entity_id:'PC_SLEMAN', name:'PC IPNU Sleman', level:'PC', parent_id:'PW_DIY', code_slug:'PC-SLM', is_active:true, sort_order:2 },
+          { entity_id:'PC_BANTUL', name:'PC IPNU Bantul', level:'PC', parent_id:'PW_DIY', code_slug:'PC-BTL', is_active:true, sort_order:3 },
+          { entity_id:'PC_KOTA', name:'PC IPNU Kota Yogyakarta', level:'PC', parent_id:'PW_DIY', code_slug:'PC-YOG', is_active:true, sort_order:4 },
+          { entity_id:'PC_KP', name:'PC IPNU Kulon Progo', level:'PC', parent_id:'PW_DIY', code_slug:'PC-KP', is_active:true, sort_order:5 },
+          { entity_id:'PC_GK', name:'PC IPNU Gunungkidul', level:'PC', parent_id:'PW_DIY', code_slug:'PC-GK', is_active:true, sort_order:6 }
+        ],
+        wa: [
+          { wa_id:'WA-1', entity_id:'PW_DIY', phone_e164:'6281234567890', label_role:'Sekretaris Wilayah', is_primary:true, notif_masuk:true, notif_keluar:true, notif_status:true, is_active:true },
+          { wa_id:'WA-2', entity_id:'PC_SLEMAN', phone_e164:'6285612345678', label_role:'Sekretaris Cabang', is_primary:true, notif_masuk:true, notif_keluar:true, notif_status:true, is_active:true }
+        ],
+        surat: [
+          { surat_id:'SRT-D1', no_surat:'084/PW/A/XII/2026', sender_entity_id:'PC_BANTUL', sender_name:'PC IPNU Bantul', recipient_entity_id:'PW_DIY', recipient_name:'PW IPNU DIY', category:'Rekomendasi', perihal:'Permohonan Rekomendasi Pelantikan', tgl_surat:today.slice(0,10), status:'ACC', catatan_kirim:'Mohon tinjauan.', catatan_disposisi:'Diteruskan sekretariat.', catatan_review:'Disetujui.', pdf_name:'rekom_bantul.pdf', pdf_size_kb:240, pdf_preview_url:'', pdf_download_url:'', pdf_version:1, created_at:today, sent_at:today, updated_at:today },
+          { surat_id:'SRT-D2', no_surat:'085/PW/B/XII/2026', sender_entity_id:'PW_DIY', sender_name:'PW IPNU DIY', recipient_entity_id:'PC_SLEMAN', recipient_name:'PC IPNU Sleman', category:'Undangan', perihal:'Undangan Rapimwil II DIY', tgl_surat:today.slice(0,10), status:'TERKIRIM', catatan_kirim:'Harap hadir tepat waktu.', catatan_disposisi:'', catatan_review:'', pdf_name:'undangan_rapimwil.pdf', pdf_size_kb:185, pdf_preview_url:'', pdf_download_url:'', pdf_version:1, created_at:today, sent_at:today, updated_at:today },
+          { surat_id:'SRT-D3', no_surat:'083/PC/A/XII/2026', sender_entity_id:'PC_SLEMAN', sender_name:'PC IPNU Sleman', recipient_entity_id:'PW_DIY', recipient_name:'PW IPNU DIY', category:'Pemberitahuan', perihal:'Pengesahan (SP) PAC Depok', tgl_surat:today.slice(0,10), status:'DISPOSISI', catatan_kirim:'Mohon diproses.', catatan_disposisi:'Diteruskan Bidang Organisasi.', catatan_review:'', pdf_name:'sp_pac_depok.pdf', pdf_size_kb:310, pdf_preview_url:'', pdf_download_url:'', pdf_version:1, created_at:today, sent_at:today, updated_at:today },
+          { surat_id:'SRT-D4', no_surat:'081/PC/A/XII/2026', sender_entity_id:'PC_KOTA', sender_name:'PC IPNU Kota Yogyakarta', recipient_entity_id:'PW_DIY', recipient_name:'PW IPNU DIY', category:'Surat Tugas', perihal:'Delegasi Pelatihan Administrasi', tgl_surat:today.slice(0,10), status:'ACC', catatan_kirim:'Lampiran delegasi.', catatan_disposisi:'', catatan_review:'OK.', pdf_name:'tugas_kota.pdf', pdf_size_kb:142, pdf_preview_url:'', pdf_download_url:'', pdf_version:1, created_at:today, sent_at:today, updated_at:today },
+          { surat_id:'SRT-D5', no_surat:'079/PC/A/XII/2026', sender_entity_id:'PC_KP', sender_name:'PC IPNU Kulon Progo', recipient_entity_id:'PW_DIY', recipient_name:'PW IPNU DIY', category:'Undangan', perihal:'Undangan Konfercab Kulon Progo', tgl_surat:today.slice(0,10), status:'TERKIRIM', catatan_kirim:'Mohon kehadiran.', catatan_disposisi:'', catatan_review:'', pdf_name:'undangan_kp.pdf', pdf_size_kb:204, pdf_preview_url:'', pdf_download_url:'', pdf_version:1, created_at:today, sent_at:today, updated_at:today },
+          { surat_id:'SRT-D6', no_surat:'076/PC/A/XII/2026', sender_entity_id:'PC_GK', sender_name:'PC IPNU Gunungkidul', recipient_entity_id:'PW_DIY', recipient_name:'PW IPNU DIY', category:'Surat Keterangan', perihal:'Laporan Kegiatan Makesta Raya', tgl_surat:today.slice(0,10), status:'ACC', catatan_kirim:'Laporan akhir.', catatan_disposisi:'', catatan_review:'Diterima.', pdf_name:'laporan_gk.pdf', pdf_size_kb:410, pdf_preview_url:'', pdf_download_url:'', pdf_version:1, created_at:today, sent_at:today, updated_at:today }
+        ],
+        logs: [{ log_id:'SLG-1', surat_id:'SRT-D1', actor_label:'PC IPNU Bantul', action:'SEND', note:'Mohon tinjauan.', created_at:today }],
+        revisi: [],
+        sp: [
+          { sp_id:'SP-1', entity_id:'PC_SLEMAN', entity_name:'PC IPNU Sleman', no_sp:'104/PW/SP/7354/2025-2027', periode_mulai:'2025-05-01', periode_selesai:'2027-05-01', status_sp:'AKTIF', pdf_name:'sp_sleman.pdf', pdf_preview_url:'', pdf_download_url:'' },
+          { sp_id:'SP-2', entity_id:'PC_BANTUL', entity_name:'PC IPNU Bantul', no_sp:'098/PW/SP/7354/2025-2027', periode_mulai:'2025-03-01', periode_selesai:'2027-03-01', status_sp:'AKTIF', pdf_name:'sp_bantul.pdf', pdf_preview_url:'', pdf_download_url:'' }
+        ],
+        templates: [{ template_id:'TPL-1', title:'Format Permohonan Rekomendasi SP', category:'PPA IPNU', description:'Template resmi sesuai PPA IPNU.', file_type:'DOCX', file_name:'format_rekom_sp.docx', preview_url:'', download_url:'' }],
+        agenda: [
+          { agenda_id:'AGD-1', entity_id:'PW_DIY', event_date:today.slice(0,10), title:'Rapimwil II DIY', location:'Kantor PW IPNU DIY', is_shared_pw:true },
+          { agenda_id:'AGD-2', entity_id:'PW_DIY', event_date:d1.toISOString().slice(0,10), title:'Pelantikan PC IPNU Bantul', location:'Bantul', is_shared_pw:true },
+          { agenda_id:'AGD-3', entity_id:'PW_DIY', event_date:d2.toISOString().slice(0,10), title:'Rapat Koordinasi PW DIY', location:'Yogyakarta', is_shared_pw:true }
+        ]
+      };
+      state.demoDb = seed; saveDemoStore(); return seed;
+    }
+    function saveDemoStore() { if (state.demoDb) lsSet('siap_demo_db_v3', JSON.stringify(state.demoDb)); }
+
+    async function demoApiRouter(p) {
+      var db = loadDemoStore(), eid = state.user ? state.user.entity_id : 'PW_DIY';
+      var entMap = {}; db.entities.forEach(function (e) { entMap[e.entity_id] = e; });
+      var now = new Date().toISOString();
+      function buildUser(id) {
+        var e = entMap[id] || db.entities[0];
+        return { user_id:'DEMO-'+e.entity_id, email:e.entity_id.toLowerCase()+'@ipnudiy.or.id', entity_id:e.entity_id, entity_name:e.name, role_level:e.level, code_slug:e.code_slug, wa_numbers:db.wa.filter(function (w) { return w.entity_id === e.entity_id; }) };
+      }
+      function wDir(s) { return Object.assign({}, s, { direction: s.recipient_entity_id === eid ? 'MASUK' : 'KELUAR' }); }
+
+      switch (p.action) {
+        case 'getPublicBootstrap': return { ok:true, ui_config:DEFAULT_UI, ui_logo_data:'', admin_wa_phone:'6281234567890', bot_mode:'SIMULASI', max_pdf_mb:5, otp_ttl_minutes:10, registration_open:true, maintenance_mode:false, categories:getCategories() };
+        case 'getAvailableEntities': return { ok:true, entities:db.entities.slice(2), full:false, registration_open:true, admin_wa_phone:'6281234567890' };
+        case 'registerAccount': return { ok:true, user_id:'DEMO-REG', primary_phone:'6281****890', mode:'SIMULASI', message:'Mode Demo: gunakan OTP 123456.' };
+        case 'verifyOtp': return { ok:true, message:'OTP Demo berhasil! Di mode live akun menunggu ACC Admin.' };
+        case 'resendOtp': return { ok:true, message:'OTP Demo dikirim ulang (123456).' };
+        case 'login': var tid = p.demo_eid || 'PW_DIY'; return { ok:true, token:'DEMO_TOK_'+tid, user:buildUser(tid), ui_config:DEFAULT_UI, ui_logo_data:'', admin_wa_phone:'6281234567890', max_pdf_mb:5 };
+        case 'logout': return { ok:true };
+        case 'getSessionMe': var se = String(p.token || '').replace('DEMO_TOK_','') || 'PW_DIY'; return { ok:true, user:buildUser(entMap[se] ? se : 'PW_DIY'), ui_config:DEFAULT_UI, ui_logo_data:'', admin_wa_phone:'6281234567890', bot_mode:'SIMULASI', max_pdf_mb:5 };
+        case 'listDirectoryEntities': return { ok:true, entities:db.entities, categories:getCategories() };
+        case 'getDashboard':
+          var isPW = entMap[eid] && entMap[eid].level === 'PW';
+          var masuk = db.surat.filter(function (s) { return s.recipient_entity_id === eid && s.status !== 'DRAFT'; });
+          var keluar = db.surat.filter(function (s) { return s.sender_entity_id === eid; });
+          var pending = masuk.filter(function (s) { return s.status === 'TERKIRIM' || s.status === 'DISPOSISI'; });
+          var revs = keluar.filter(function (s) { return s.status === 'REVISI'; });
+          var cats = getCategories(), src = masuk.length ? masuk : keluar;
+          var brk = cats.map(function (c) { var cnt = src.filter(function (s) { return s.category === c; }).length; return { category:c, count:cnt, percent:Math.round((cnt / Math.max(src.length,1))*100) }; });
+          var pcs = db.entities.filter(function (e) { return e.level === 'PC'; });
+          var maxTot = 1;
+          var rawM = pcs.map(function (pc) {
+            var snt = db.surat.filter(function (s) { return s.sender_entity_id === pc.entity_id && s.status !== 'DRAFT'; }).length;
+            var rcv = db.surat.filter(function (s) { return s.recipient_entity_id === pc.entity_id && s.status !== 'DRAFT'; }).length;
+            var acc = db.surat.filter(function (s) { return s.sender_entity_id === pc.entity_id && s.status === 'ACC'; }).length;
+            var tot = snt + rcv; if (tot > maxTot) maxTot = tot;
+            return { entity_id:pc.entity_id, name:pc.name, sent_count:snt, received_count:rcv, total_count:tot, active_percent:snt ? Math.round((acc/snt)*100) : 0 };
+          }).map(function (m) { m.bar_percent = m.total_count ? Math.max(18, Math.round((m.total_count/maxTot)*100)) : 0; return m; });
+          var seen = {}, rec = masuk.concat(keluar).filter(function (s) { if (seen[s.surat_id]) return false; seen[s.surat_id] = true; return true; }).slice(0,8).map(wDir);
+          return {
+            ok:true,
+            stats:{ surat_masuk:masuk.length, surat_masuk_today:masuk.length, surat_keluar:keluar.length, surat_keluar_7d:keluar.length, menunggu_tinjau:pending.length, perlu_revisi:revs.length, sp_summary: isPW ? { active_pc:2, total_pc:5, total_pac:0 } : { status_sp:'AKTIF', periode_selesai:'2027-05-01' } },
+            category_breakdown:brk, antrean_tinjau:pending.concat(revs).slice(0,4).map(wDir), recent_tracking:rec, agenda:db.agenda,
+            wa_status:{ bot_mode:'SIMULASI', active_numbers_count:db.wa.filter(function (w) { return w.entity_id === eid && w.is_active; }).length, admin_wa_phone:'6281234567890', admin_wa_label:ui('admin_wa_label') },
+            monitoring: isPW ? { total_pc:5, items:rawM } : null
+          };
+        case 'getMonitoring':
+          var pcL = db.entities.filter(function (e) { return e.level === 'PC'; });
+          return { ok:true, monitoring:{ total_pc:pcL.length, items:pcL.map(function (pc) {
+            var snt = db.surat.filter(function (s) { return s.sender_entity_id === pc.entity_id && s.status !== 'DRAFT'; }).length;
+            var rcv = db.surat.filter(function (s) { return s.recipient_entity_id === pc.entity_id && s.status !== 'DRAFT'; }).length;
+            return { entity_id:pc.entity_id, name:pc.name, sent_count:snt, received_count:rcv, total_count:snt+rcv, active_percent:snt ? 80 : 0, bar_percent:(snt+rcv) ? Math.min(100,(snt+rcv)*35) : 0 };
+          }) } };
+        case 'listSurat':
+          var tab = String(p.tab || 'ARSIP').toUpperCase(), q = String(p.search || '').toLowerCase();
+          return { ok:true, items:db.surat.filter(function (s) {
+            var isS = s.sender_entity_id === eid, isR = s.recipient_entity_id === eid;
+            if (tab === 'MASUK' && !(isR && s.status !== 'DRAFT')) return false;
+            if (tab === 'KELUAR' && !isS) return false;
+            if (tab === 'DISPOSISI' && !((isS || isR) && s.status !== 'DRAFT')) return false;
+            if (tab === 'ARSIP' && !(isS || (isR && s.status !== 'DRAFT'))) return false;
+            if (p.category && s.category !== p.category) return false;
+            if (p.status && s.status !== p.status) return false;
+            if (q && [s.no_surat,s.perihal,s.sender_name,s.recipient_name].join(' ').toLowerCase().indexOf(q) === -1) return false;
+            return true;
+          }).map(wDir) };
+        case 'getSuratDetail':
+          var sd = db.surat.find(function (x) { return x.surat_id === p.surat_id; });
+          if (!sd) return { ok:false, error:'Surat tidak ditemukan.' };
+          return { ok:true, surat:wDir(sd), logs:db.logs.filter(function (l) { return l.surat_id === p.surat_id; }).reverse(), revisi_logs:db.revisi.filter(function (r) { return r.surat_id === p.surat_id; }).reverse() };
+        case 'saveDraftSurat':
+          var isExt = p.direction === 'MASUK_EKSTERNAL';
+          var ns = { surat_id:'SRT-'+Math.random().toString(36).slice(2,8).toUpperCase(), no_surat:p.no_surat, sender_entity_id:isExt?'EXTERNAL':eid, sender_name:isExt?p.sender_external_name:entMap[eid].name, recipient_entity_id:isExt?eid:p.recipient_entity_id, recipient_name:isExt?entMap[eid].name:(p.recipient_entity_id==='EXTERNAL'?p.recipient_external_name:entMap[p.recipient_entity_id].name), category:p.category, perihal:p.perihal, tgl_surat:p.tgl_surat||now.slice(0,10), status:isExt?'TERKIRIM':'DRAFT', catatan_kirim:p.catatan_kirim||'', catatan_disposisi:'', catatan_review:'', pdf_name:p.pdf_name, pdf_size_kb:120, pdf_preview_url:'', pdf_download_url:'', pdf_version:1, created_at:now, sent_at:isExt?now:'', updated_at:now };
+          db.surat.unshift(ns); db.logs.push({ log_id:'SLG-'+Date.now(), surat_id:ns.surat_id, actor_label:entMap[eid].name, action:isExt?'LOG_MASUK_EKSTERNAL':'SAVE_DRAFT', note:ns.catatan_kirim||'Disimpan (Demo).', created_at:now }); saveDemoStore();
+          return { ok:true, surat:wDir(ns), message:'Surat disimpan (Mode Demo).' };
+        case 'sendSurat':
+          var ss = db.surat.find(function (x) { return x.surat_id === p.surat_id; });
+          if (ss) { ss.status='TERKIRIM'; ss.catatan_kirim=p.catatan_kirim||ss.catatan_kirim; ss.sent_at=now; ss.updated_at=now; db.logs.push({ log_id:'SLG-'+Date.now(), surat_id:ss.surat_id, actor_label:entMap[eid].name, action:'SEND', note:ss.catatan_kirim||'Terkirim.', created_at:now }); saveDemoStore(); }
+          return { ok:true, message:'Surat terkirim (Mode Demo).' };
+        case 'reviewSurat':
+          var sr = db.surat.find(function (x) { return x.surat_id === p.surat_id; });
+          if (sr) {
+            sr.status=p.decision; sr.updated_at=now; if (p.decision==='DISPOSISI') sr.catatan_disposisi=p.note; else sr.catatan_review=p.note;
+            db.logs.push({ log_id:'SLG-'+Date.now(), surat_id:sr.surat_id, actor_label:entMap[eid].name, action:p.decision, note:p.note, created_at:now });
+            if (p.decision==='REVISI') db.revisi.push({ revisi_id:'REV-'+Date.now(), surat_id:sr.surat_id, no_surat:sr.no_surat, revisi_ke:db.revisi.filter(function (r) { return r.surat_id===sr.surat_id; }).length+1, requested_by_label:entMap[eid].name, catatan_revisi:p.note, requested_at:now, old_pdf_name:sr.pdf_name, new_pdf_name:'', status_revisi:'OPEN' });
+            saveDemoStore();
+          }
+          return { ok:true, message:'Keputusan '+p.decision+' disimpan (Mode Demo).' };
+        case 'resubmitRevision':
+          var sv = db.surat.find(function (x) { return x.surat_id === p.surat_id; });
+          if (sv) {
+            sv.pdf_name=p.pdf_name; sv.pdf_version=(sv.pdf_version||1)+1; sv.status='TERKIRIM'; sv.updated_at=now;
+            var rv = db.revisi.filter(function (r) { return r.surat_id===sv.surat_id && r.status_revisi==='OPEN'; }).pop();
+            if (rv) { rv.new_pdf_name=p.pdf_name; rv.catatan_perbaikan=p.catatan_perbaikan; rv.resubmitted_at=now; rv.status_revisi='RESOLVED'; }
+            db.logs.push({ log_id:'SLG-'+Date.now(), surat_id:sv.surat_id, actor_label:entMap[eid].name, action:'RESUBMIT_REVISI', note:p.catatan_perbaikan, created_at:now }); saveDemoStore();
+          }
+          return { ok:true, message:'PDF revisi dikirim ulang (Mode Demo).' };
+        case 'listSpArsip': return { ok:true, items:db.sp };
+        case 'uploadSpArsip':
+          var spo = { sp_id:'SP-'+Date.now(), entity_id:p.entity_id||eid, entity_name:(entMap[p.entity_id||eid]||{}).name||eid, no_sp:p.no_sp, periode_mulai:p.periode_mulai, periode_selesai:p.periode_selesai, status_sp:'AKTIF', pdf_name:p.pdf_name, pdf_preview_url:'', pdf_download_url:'' };
+          db.sp.unshift(spo); saveDemoStore(); return { ok:true, item:spo, message:'Arsip SP disimpan (Mode Demo).' };
+        case 'listTemplates': return { ok:true, items:db.templates };
+        case 'listAgenda': return { ok:true, items:db.agenda };
+        case 'manageAgenda':
+          if (p.sub_action==='create') db.agenda.push({ agenda_id:'AGD-'+Date.now(), entity_id:eid, event_date:p.event_date, title:p.title, location:p.location, is_shared_pw:!!p.is_shared_pw });
+          else if (p.sub_action==='delete') db.agenda = db.agenda.filter(function (a) { return a.agenda_id !== p.agenda_id; });
+          saveDemoStore(); return { ok:true };
+        case 'manageMyWaNumbers':
+          if (p.sub_action==='add') db.wa.push({ wa_id:'WA-'+Date.now(), entity_id:eid, phone_e164:String(p.phone).replace(/\D/g,''), label_role:p.label_role, is_primary:false, notif_masuk:true, notif_keluar:true, notif_status:true, is_active:true });
+          else if (p.sub_action==='update') { var tw = db.wa.find(function (w) { return w.wa_id===p.wa_id; }); if (tw) Object.assign(tw, p); }
+          else if (p.sub_action==='remove') db.wa = db.wa.filter(function (w) { return w.wa_id!==p.wa_id; });
+          saveDemoStore(); return { ok:true, items:db.wa.filter(function (w) { return w.entity_id===eid; }) };
+        case 'updateProfile': return { ok:true, message:'Password diperbarui (simulasi Demo).' };
+        default: return { ok:false, error:'Action demo tidak tersedia: '+p.action };
+      }
+    }
+
+    /* ===================== TEMA, CMS & PENGUMUMAN ===================== */
+    function ingestBootstrap(data) {
+      if (data.ui_config) state.ui = Object.assign({}, DEFAULT_UI, data.ui_config);
+      if (data.ui_logo_data !== undefined) state.logoData = data.ui_logo_data || '';
+      if (data.admin_wa_phone !== undefined) state.adminWaPhone = data.admin_wa_phone || '';
+      if (data.bot_mode) state.botMode = String(data.bot_mode).toUpperCase();
+      if (data.max_pdf_mb) state.maxPdfMb = Number(data.max_pdf_mb) || 5;
+      if (!lsGet('siap_lang') && state.ui.default_lang) state.lang = state.ui.default_lang;
+      applyThemeAndMeta(); syncAuthTexts(); renderAnnouncements();
+    }
+    function applyThemeAndMeta() {
+      var r = document.documentElement.style;
+      r.setProperty('--p950', ui('theme_primary_950')); r.setProperty('--p900', ui('theme_primary_900'));
+      r.setProperty('--p700', ui('theme_primary_700')); r.setProperty('--acc', ui('theme_accent_500'));
+      r.setProperty('--sb-top', ui('theme_sidebar_top')); r.setProperty('--sb-mid', ui('theme_sidebar_mid'));
+      r.setProperty('--sb-bot', ui('theme_sidebar_bot'));
+      document.title = ui('browser_title');
+      var mt = document.getElementById('metaThemeColor'); if (mt) mt.setAttribute('content', ui('theme_primary_900'));
+      applyAppearance();
+    }
+    function applyAppearance() {
+      document.body.classList.toggle('dark', !!state.dark);
+      document.body.classList.toggle('compact', !!state.compact);
+      document.body.classList.toggle('sb-closed', !!state.sbClosed);
+      if (state.dark) document.documentElement.style.removeProperty('--bg-light');
+      else document.documentElement.style.setProperty('--bg-light', ui('theme_bg_light'));
+    }
+    function toggleDarkMode() { state.dark = !state.dark; lsSet('siap_dark', state.dark ? '1' : '0'); applyAppearance(); if (state.user && state.page === 'pengaturan') renderPengaturanPage(); }
+    function toggleCompactMode() { state.compact = !state.compact; lsSet('siap_compact', state.compact ? '1' : '0'); applyAppearance(); }
+    function changeLanguage(l) { state.lang = l === 'en' ? 'en' : 'id'; lsSet('siap_lang', state.lang); if (state.user) navigate(state.page); }
+
+    function renderAnnouncements() {
+      var show = !!ui('announcement_enabled') && !!String(ui('announcement_body') || '').trim();
+      var tone = { info:'bg-sky-50 border-sky-200 text-sky-900', success:'bg-emerald-50 border-emerald-200 text-emerald-900', warn:'bg-amber-50 border-amber-200 text-amber-900', danger:'bg-red-50 border-red-200 text-red-900' }[ui('announcement_type')] || 'bg-sky-50 border-sky-200 text-sky-900';
+      var link = ui('announcement_link_url') && ui('announcement_link_text') ? ' <a href="'+esc(safeUrl(ui('announcement_link_url')))+'" target="_blank" rel="noopener" class="underline font-bold ml-1">'+esc(ui('announcement_link_text'))+' →</a>' : '';
+      var html = show ? '<div class="border rounded-xl px-4 py-2.5 text-xs '+tone+'"><b class="mr-1">'+esc(ui('announcement_title'))+':</b>'+esc(ui('announcement_body'))+link+'</div>' : '';
+      ['authAnnounce','appAnnounce'].forEach(function (id) { var el = document.getElementById(id); if (el) { el.innerHTML = html; el.classList.toggle('hidden', !show); } });
+    }
+    function showMaintenanceView() {
+      document.getElementById('authView').classList.add('hidden'); document.getElementById('appView').classList.add('hidden'); document.getElementById('maintenanceView').classList.remove('hidden');
+      document.getElementById('maintTitle').textContent = ui('maintenance_title'); document.getElementById('maintMsg').textContent = ui('maintenance_message');
+      var wa = document.getElementById('maintWaBtn'), href = waAdminHref();
+      if (ui('admin_wa_enabled') && href) { wa.href = href; wa.textContent = ui('admin_wa_btn_text'); wa.classList.remove('hidden'); } else wa.classList.add('hidden');
+    }
+    function showAuthView() {
+      document.getElementById('maintenanceView').classList.add('hidden'); document.getElementById('appView').classList.add('hidden'); document.getElementById('authView').classList.remove('hidden');
+      syncAuthTexts();
+    }
+    function syncAuthTexts() {
+      document.getElementById('authHeroBrand').innerHTML = brandLogoHtml('w-12 h-12') + '<div class="min-w-0"><div class="text-xl font-extrabold leading-tight">'+esc(ui('app_short'))+'</div><div class="text-xs text-emerald-200/85 truncate">'+esc(ui('app_subtitle'))+'</div></div>';
+      document.getElementById('authOrgPill').textContent = ui('app_org_badge');
+      document.getElementById('authHeadline').textContent = ui('hero_headline');
+      document.getElementById('authDesc').textContent = ui('hero_desc');
+      document.getElementById('authPoints').innerHTML = [ui('hero_point_1'),ui('hero_point_2'),ui('hero_point_3')].filter(Boolean).map(function (pt) {
+        return '<li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-emerald-400/20 text-emerald-200 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">✓</span><span>'+esc(pt)+'</span></li>';
+      }).join('');
+      document.getElementById('authFooter').textContent = ui('footer_text');
+      var waHref = waAdminHref(), hb = document.getElementById('authWaHelpBox');
+      if (ui('admin_wa_enabled') && waHref) {
+        hb.classList.remove('hidden'); document.getElementById('authWaHelpTitle').textContent = ui('admin_wa_help_title');
+        document.getElementById('authWaHelpDesc').textContent = ui('admin_wa_help_desc');
+        var lk = document.getElementById('authWaHelpLink'); lk.href = waHref; lk.textContent = ui('admin_wa_btn_text');
+      } else hb.classList.add('hidden');
+
+      document.getElementById('tabLoginBtn').textContent = ui('tab_login'); document.getElementById('tabRegisterBtn').textContent = ui('tab_register');
+      document.getElementById('lblLoginEmail').textContent = ui('login_email_label'); document.getElementById('loginEmail').placeholder = ui('login_email_placeholder');
+      document.getElementById('lblLoginPass').textContent = ui('login_password_label'); document.getElementById('loginPass').placeholder = ui('login_password_placeholder');
+      document.getElementById('loginBtn').textContent = ui('login_btn');
+      document.getElementById('lblRegEntity').textContent = ui('reg_entity_label'); document.getElementById('hintRegEntity').textContent = ui('reg_entity_hint');
+      document.getElementById('lblRegEmail').textContent = ui('reg_email_label'); document.getElementById('regEmail').placeholder = ui('reg_email_placeholder');
+      document.getElementById('lblRegPass').textContent = ui('reg_password_label');
+      document.getElementById('lblRegWaTitle').textContent = ui('reg_wa_title'); document.getElementById('hintRegWa').textContent = ui('reg_wa_hint'); document.getElementById('regBtn').textContent = ui('reg_btn');
+      document.getElementById('otpTitle').textContent = ui('otp_title'); document.getElementById('otpDesc').textContent = ui('otp_desc');
+      document.getElementById('otpVerifyBtn').textContent = ui('otp_btn'); document.getElementById('otpResendBtn').textContent = ui('otp_resend_btn'); document.getElementById('otpBackBtn').textContent = ui('otp_back_btn');
+
+      var b = document.getElementById('apiStatusBadge');
+      if (isDemo()) { b.className='badge bg-amber-100 text-amber-800 border border-amber-200 cursor-pointer'; b.innerHTML='<span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Demo'; document.getElementById('demoQuickBox').classList.remove('hidden'); }
+      else { b.className='badge bg-emerald-100 text-emerald-800 border border-emerald-200 cursor-pointer'; b.innerHTML='<span class="w-2 h-2 rounded-full bg-emerald-500"></span> '+esc(ui('conn_online_label')); document.getElementById('demoQuickBox').classList.add('hidden'); }
+      switchAuthTab(document.getElementById('registerForm').classList.contains('hidden') ? 'login' : 'register', true);
+    }
+
+    function openApiConfigModal() {
+      openModal('Konfigurasi Koneksi Server', '<div class="space-y-4"><p class="text-xs muted leading-relaxed">Tempel URL deployment Web App Google Apps Script (<code>/exec</code>). Kosongkan jika ingin mencoba <b>Mode Demo</b> lokal.</p><div><label class="block text-xs font-semibold mb-1">URL Endpoint Server</label><input id="apiUrlInp" class="inp text-xs" placeholder="https://script.google.com/macros/s/.../exec" value="'+esc(getApiUrl())+'" /></div><div class="flex flex-wrap justify-between gap-2"><button type="button" onclick="lsDel(\'siap_api_url\'); lsDel(\'siap_token\'); location.reload();" class="btn btn-soft-amber btn-xs">Pakai Mode Demo</button><div class="flex gap-2"><button type="button" onclick="closeModal()" class="btn btn-outline btn-xs">Batal</button><button type="button" onclick="saveApiUrl()" class="btn btn-primary btn-xs">Simpan &amp; Muat Ulang</button></div></div></div>');
+    }
+    function saveApiUrl() { var v = document.getElementById('apiUrlInp').value.trim(); if (v && !/^https:\/\//i.test(v)) { toast('URL harus diawali https://','err'); return; } lsSet('siap_api_url', v); lsDel('siap_token'); location.reload(); }
+
+    /* ===================== AUTH FLOW ===================== */
+    function switchAuthTab(tab, skip) {
+      var isL = tab === 'login';
+      document.getElementById('otpBox').classList.add('hidden'); document.getElementById('authTabs').classList.remove('hidden');
+      document.getElementById('loginForm').classList.toggle('hidden', !isL); document.getElementById('registerForm').classList.toggle('hidden', isL);
+      document.getElementById('tabLoginBtn').className = 'py-2 rounded-lg text-xs font-bold transition ' + (isL ? 'bg-white shadow text-slate-900' : 'muted');
+      document.getElementById('tabRegisterBtn').className = 'py-2 rounded-lg text-xs font-bold transition ' + (!isL ? 'bg-white shadow text-slate-900' : 'muted');
+      if (!isL && !skip) loadAvailableEntities();
+    }
+    async function loadAvailableEntities() {
+      var cb = document.getElementById('regClosedBox'), fb = document.getElementById('regFullBox'), wf = document.getElementById('regFieldsWrap'), sel = document.getElementById('regEntity');
+      cb.classList.add('hidden'); fb.classList.add('hidden'); wf.classList.remove('hidden'); sel.innerHTML = '<option value="">Memuat...</option>';
+      try {
+        var r = await apiCall('getAvailableEntities');
+        if (r.admin_wa_phone) state.adminWaPhone = r.admin_wa_phone;
+        if (r.registration_open === false || ui('registration_open') === false) { cb.textContent = ui('registration_closed_msg'); cb.classList.remove('hidden'); wf.classList.add('hidden'); return; }
+        if (r.full || !r.entities.length) { fb.textContent = ui('reg_full_notice'); fb.classList.remove('hidden'); wf.classList.add('hidden'); return; }
+        sel.innerHTML = r.entities.map(function (e) { return '<option value="'+esc(e.entity_id)+'">'+esc(e.name)+' ('+esc(e.level)+')</option>'; }).join('');
+      } catch (err) { sel.innerHTML = '<option value="">Gagal memuat</option>'; toast(err.message,'err'); }
+    }
+    function addRegWaRow(role, prim) {
+      var d = document.createElement('div'); d.className = 'grid grid-cols-12 gap-2 items-center';
+      d.innerHTML = '<input type="tel" class="inp col-span-5 text-xs reg-wa-phone" placeholder="0812xxxx" required /><input type="text" class="inp col-span-4 text-xs reg-wa-role" value="'+esc(role||'Pengurus')+'" required /><label class="col-span-2 flex items-center justify-center gap-1 text-[10px] font-semibold cursor-pointer"><input type="radio" name="regPrimary" '+(prim?'checked':'')+' /> Utama</label><button type="button" onclick="removeRegWaRow(this)" class="col-span-1 text-red-500 font-bold text-xs">✕</button>';
+      document.getElementById('regWaList').appendChild(d);
+    }
+    function removeRegWaRow(btn) {
+      var box = document.getElementById('regWaList'); if (box.children.length <= 1) { toast('Minimal 1 nomor WA wajib diisi.','warn'); return; }
+      var c = btn.parentElement.querySelector('input[type="radio"]').checked; btn.parentElement.remove();
+      if (c && box.firstElementChild) box.firstElementChild.querySelector('input[type="radio"]').checked = true;
+    }
+    async function handleRegisterSubmit(e) {
+      e.preventDefault();
+      var waNums = Array.prototype.slice.call(document.getElementById('regWaList').children).map(function (r) {
+        return { phone:r.querySelector('.reg-wa-phone').value.trim(), label_role:r.querySelector('.reg-wa-role').value.trim(), is_primary:r.querySelector('input[type="radio"]').checked };
+      });
+      var btn = document.getElementById('regBtn'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Memproses...';
+      try {
+        var r = await apiCall('registerAccount', { entity_id:document.getElementById('regEntity').value, email:document.getElementById('regEmail').value.trim(), password:document.getElementById('regPass').value, wa_numbers:waNums });
+        state.pendingOtp = { user_id:r.user_id, email:document.getElementById('regEmail').value.trim() };
+        document.getElementById('authTabs').classList.add('hidden'); document.getElementById('registerForm').classList.add('hidden'); document.getElementById('otpBox').classList.remove('hidden');
+        document.getElementById('otpPhoneHint').textContent = r.primary_phone || ''; document.getElementById('otpCode').value = ''; toast(r.message || 'OTP dikirim.','ok');
+      } catch (err) { toast(err.message,'err'); } finally { btn.disabled = false; btn.textContent = ui('reg_btn'); }
+    }
+    async function handleVerifyOtpSubmit(e) {
+      e.preventDefault(); if (!state.pendingOtp) return;
+      var btn = document.getElementById('otpVerifyBtn'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Verifikasi...';
+      try { var r = await apiCall('verifyOtp', { user_id:state.pendingOtp.user_id, email:state.pendingOtp.email, otp_code:document.getElementById('otpCode').value.trim() }); toast(r.message,'ok'); backFromOtp(); }
+      catch (err) { toast(err.message,'err'); } finally { btn.disabled = false; btn.textContent = ui('otp_btn'); }
+    }
+    async function handleResendOtp() { if (!state.pendingOtp) return; try { var r = await apiCall('resendOtp', { user_id:state.pendingOtp.user_id }); toast(r.message,'ok'); } catch (err) { toast(err.message,'err'); } }
+    function backFromOtp() { state.pendingOtp = null; switchAuthTab('login'); }
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      var btn = document.getElementById('loginBtn'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Masuk...';
+      try {
+        var r = await apiCall('login', { email:document.getElementById('loginEmail').value.trim(), password:document.getElementById('loginPass').value });
+        state.token = r.token; state.user = r.user; lsSet('siap_token', r.token); ingestBootstrap(r); await enterApp();
+      } catch (err) {
+        if (err.code === 'PENDING_OTP' && err.data && err.data.user_id) {
+          state.pendingOtp = { user_id:err.data.user_id, email:document.getElementById('loginEmail').value.trim() };
+          document.getElementById('authTabs').classList.add('hidden'); document.getElementById('loginForm').classList.add('hidden'); document.getElementById('otpBox').classList.remove('hidden');
+        }
+        toast(err.message,'err');
+      } finally { btn.disabled = false; btn.textContent = ui('login_btn'); }
+    }
+    async function demoQuickLogin(eid) {
+      var r = await apiCall('login', { demo_eid:eid, email:'demo@ipnudiy.or.id', password:'demo' });
+      state.token = r.token; state.user = r.user; lsSet('siap_token', r.token); await enterApp();
+    }
+    async function forceLogout() {
+      try { await apiCall('logout'); } catch (e) {}
+      state.token = ''; state.user = null; lsDel('siap_token'); showAuthView(); toast('Anda telah keluar.','ok');
+    }
+
+    /* ===================== SHELL & NAVIGASI ===================== */
+    async function enterApp() {
+      document.getElementById('maintenanceView').classList.add('hidden');
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      applyAppearance();
+
+      document.getElementById('sidebarBrand').innerHTML =
+        brandLogoHtml('w-10 h-10') +
+        '<div class="min-w-0 leading-tight">' +
+          '<div class="text-base font-extrabold tracking-tight truncate">' + esc(ui('app_short')) + '</div>' +
+          '<div class="text-[9px] uppercase tracking-wide text-emerald-100/85 leading-snug line-clamp-2">' + esc(ui('app_subtitle')) + '</div>' +
+          '<span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-white/15 text-emerald-100">' + esc(ui('app_org_badge')) + '</span>' +
+        '</div>';
+
+      var av = (state.user.role_level || 'PW').slice(0,3);
+      document.getElementById('sidebarProfileAvatar').textContent = av;
+      document.getElementById('sidebarProfileRole').textContent = roleLabel(state.user.role_level);
+      document.getElementById('sidebarProfileOrg').textContent = state.user.entity_name || ui('app_org_badge');
+      document.getElementById('sidebarConnText').textContent = isDemo() ? 'Mode Demo Lokal' : ui('conn_online_label');
+      document.getElementById('sidebarConnDot').className = 'w-1.5 h-1.5 rounded-full ' + (isDemo() ? 'bg-amber-400' : 'bg-emerald-400');
+
+      document.getElementById('mobileTopTitle').textContent = ui('app_short');
+      document.getElementById('searchInput').placeholder = ui('search_placeholder');
+      document.getElementById('topDatePill').innerHTML = iconSvg('M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', 14) + '<span>' + esc(fmtTopDate()) + '</span>';
+      document.getElementById('topCreateLabel').textContent = ui('btn_create_surat');
+      document.getElementById('topProfileName').textContent = ui('top_profile_title');
+      document.getElementById('topProfileOrg').textContent = state.user.entity_name || ui('app_org_badge');
+      document.getElementById('topProfileAvatar').textContent = av;
+
+      var sop = document.getElementById('sidebarSopLink');
+      if (ui('sop_guide_url')) { sop.href = safeUrl(ui('sop_guide_url')); document.getElementById('sidebarSopLabel').textContent = ui('sop_guide_label'); sop.classList.remove('hidden'); }
+      else sop.classList.add('hidden');
+
+      renderAnnouncements();
+      try { var d = await apiCall('listDirectoryEntities'); state.directory = d.entities || []; state.categories = d.categories || getCategories(); }
+      catch (e) { state.categories = getCategories(); }
+      renderSidebarNav();
+      await navigate('dashboard');
+    }
+
+    function renderSidebarNav() {
+      var isPW = state.user && String(state.user.role_level) === 'PW';
+      var items = [
+        { id:'dashboard', label:ui('nav_dashboard'), icon:'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z' },
+        { id:'masuk',     label:ui('nav_masuk'),     icon:'M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z' },
+        { id:'keluar',    label:ui('nav_keluar'),    icon:'M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z' },
+        { id:'disposisi', label:ui('nav_disposisi'), icon:'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11' },
+        { id:'sp',        label:ui('nav_sp'),        icon:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' }
+      ];
+      if (isPW) items.push({ id:'monitoring', label:ui('nav_monitoring'), icon:'M22 12h-4l-3 9L9 3l-3 9H2' });
+      items.push(
+        { id:'arsip',      label:ui('nav_arsip'),      icon:'M21 8v13H3V8M1 3h22v5H1zM10 12h4' },
+        { id:'template',   label:ui('nav_template'),   icon:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5' },
+        { id:'pengaturan', label:ui('nav_pengaturan'), icon:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1z' }
+      );
+      document.getElementById('sidebarNav').innerHTML = items.map(function (it) {
+        return '<button class="nav-btn ' + (state.page === it.id ? 'active' : '') + '" onclick="navigate(\'' + it.id + '\')">' + iconSvg(it.icon, 16) + '<span class="truncate">' + esc(it.label) + '</span></button>';
+      }).join('');
+    }
+    async function navigate(page) {
+      state.page = page; closeMobileSidebar(); renderSidebarNav();
+      var main = document.getElementById('mainContent');
+      main.innerHTML = '<div class="card p-10 text-center muted text-sm flex flex-col items-center gap-3"><span class="spin" style="width:24px;height:24px;color:var(--p700);"></span><span>Memuat halaman...</span></div>';
+      try {
+        if (page === 'dashboard') await renderDashboard();
+        else if (['masuk','keluar','disposisi','arsip'].indexOf(page) !== -1) await renderSuratPage(page);
+        else if (page === 'monitoring') await renderMonitoringPage();
+        else if (page === 'sp') await renderSpPage();
+        else if (page === 'template') await renderTemplatePage();
+        else if (page === 'pengaturan') await renderPengaturanPage();
+      } catch (err) {
+        main.innerHTML = '<div class="card p-6 border-red-200 bg-red-50 text-red-700 text-sm"><b>Gagal memuat:</b> ' + esc(err.message) + '</div>';
+      }
+    }
+    function handleGlobalSearch(q) { state.suratFilters.search = String(q || '').trim(); navigate('arsip'); }
+
+    /* ===================== DONUT CHART SVG ===================== */
+    function buildDonutSvg(breakdown) {
+      var list = (breakdown || []).filter(function (c) { return c.count > 0; });
+      var r = 42, C = 2 * Math.PI * r;
+      if (!list.length) {
+        return '<div class="flex items-center gap-4">' +
+          '<svg width="108" height="108" viewBox="0 0 110 110" class="shrink-0"><circle cx="55" cy="55" r="' + r + '" fill="none" stroke="var(--border)" stroke-width="18"/></svg>' +
+          '<div class="text-xs muted">Belum ada data kategori.</div></div>';
+      }
+      var total = list.reduce(function (a, b) { return a + b.count; }, 0);
+      var offset = 0;
+      var segs = list.map(function (it, i) {
+        var frac = it.count / total, len = frac * C;
+        var svg = '<circle cx="55" cy="55" r="' + r + '" fill="none" stroke="' + DONUT_COLORS[i % DONUT_COLORS.length] + '" stroke-width="18" stroke-dasharray="' + len.toFixed(2) + ' ' + C.toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '" transform="rotate(-90 55 55)"/>';
+        offset += len; return svg;
+      }).join('');
+      var leg = list.slice(0, 5).map(function (it, i) {
+        return '<div class="flex items-center gap-2 text-xs min-w-0">' +
+          '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:' + DONUT_COLORS[i % DONUT_COLORS.length] + ';"></span>' +
+          '<span class="truncate font-medium">' + esc(it.category) + '</span>' +
+          '<span class="muted font-semibold ml-auto shrink-0">(' + it.percent + '%)</span></div>';
+      }).join('');
+      return '<div class="flex items-center gap-4">' +
+        '<svg width="108" height="108" viewBox="0 0 110 110" class="shrink-0">' + segs + '</svg>' +
+        '<div class="flex-1 min-w-0 space-y-2">' + leg + '</div></div>';
+    }
+
+    /* ===================== DASHBOARD SEPERTI FOTO (TANPA QR) ===================== */
+    async function renderDashboard() {
+      var res = await apiCall('getDashboard');
+      if (res.ui_config) state.ui = Object.assign({}, DEFAULT_UI, res.ui_config);
+      if (res.ui_logo_data !== undefined) state.logoData = res.ui_logo_data || '';
+      if (res.wa_status && res.wa_status.admin_wa_phone !== undefined) state.adminWaPhone = res.wa_status.admin_wa_phone;
+      applyThemeAndMeta();
+
+      var st = res.stats, isPW = state.user.role_level === 'PW';
+      var waitCnt = st.menunggu_tinjau + st.perlu_revisi;
+      document.getElementById('topBellDot').classList.toggle('hidden', waitCnt <= 0);
+
+      var spVal = isPW
+        ? (st.sp_summary.active_pc + '/' + st.sp_summary.total_pc + ' PC' + (st.sp_summary.total_pac ? ' / ' + st.sp_summary.total_pac + ' PAC' : ''))
+        : st.sp_summary.status_sp;
+      var spSub = isPW ? ui('kpi_sp_pw_sub') : (st.sp_summary.periode_selesai ? 's.d. ' + fmtDate(st.sp_summary.periode_selesai) : 'Belum ada SP');
+
+      var spark = '<svg width="72" height="24" viewBox="0 0 72 24" class="shrink-0 opacity-90"><path d="M2 19 C12 19 14 11 24 13 C34 15 38 7 48 11 C56 14 60 4 70 6" fill="none" stroke="var(--p700)" stroke-width="2.4" stroke-linecap="round"/></svg>';
+      var trendIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0A8761" stroke-width="2.2" class="shrink-0"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>';
+
+      // 4 KPI Cards
+      var kpiRow =
+        '<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">' +
+          '<div class="card pad-card p-4 flex flex-col justify-between gap-3">' +
+            '<div class="flex items-start justify-between gap-2"><div class="text-xs font-semibold">' + esc(ui('kpi_masuk_label')) + '</div><div class="w-9 h-9 rounded-xl kpi-icon-mint flex items-center justify-center shrink-0">' + iconSvg('M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3', 17) + '</div></div>' +
+            '<div class="text-3xl font-extrabold tracking-tight">' + st.surat_masuk + '</div>' +
+            '<div class="flex items-center justify-between gap-2"><span class="badge kpi-pill-mint">+' + st.surat_masuk_today + ' hari ini</span>' + spark + '</div>' +
+          '</div>' +
+          '<div class="card pad-card p-4 flex flex-col justify-between gap-3">' +
+            '<div class="flex items-start justify-between gap-2"><div class="text-xs font-semibold">' + esc(ui('kpi_keluar_label')) + '</div><div class="w-9 h-9 rounded-xl kpi-icon-mint flex items-center justify-center shrink-0">' + iconSvg('M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM10 14h8m-3-3 3 3-3 3', 17) + '</div></div>' +
+            '<div class="text-3xl font-extrabold tracking-tight">' + st.surat_keluar + '</div>' +
+            '<div><span class="badge kpi-pill-gray">' + st.surat_keluar_7d + ' (7 hari)</span></div>' +
+          '</div>' +
+          '<div class="card card-amber pad-card p-4 flex flex-col justify-between gap-3">' +
+            '<div class="flex items-start justify-between gap-2"><div class="text-xs font-semibold">' + esc(ui('kpi_pending_label')) + '</div><div class="w-9 h-9 rounded-xl kpi-icon-amber flex items-center justify-center shrink-0">' + iconSvg('M12 8v4l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', 17) + '</div></div>' +
+            '<div class="text-3xl font-extrabold tracking-tight">' + waitCnt + '</div>' +
+            '<div><span class="badge kpi-pill-amber">' + esc(ui('kpi_pending_badge')) + '</span></div>' +
+          '</div>' +
+          '<div class="card pad-card p-4 flex flex-col justify-between gap-3">' +
+            '<div class="flex items-start justify-between gap-2"><div class="text-xs font-semibold">' + esc(isPW ? ui('kpi_sp_pw_label') : ui('kpi_sp_org_label')) + '</div><div class="w-9 h-9 rounded-xl kpi-icon-mint flex items-center justify-center shrink-0">' + iconSvg('M12 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM8.21 13.89 7 23l5-3 5 3-1.21-9.12', 17) + '</div></div>' +
+            '<div class="text-2xl sm:text-[26px] font-extrabold tracking-tight truncate">' + esc(spVal) + '</div>' +
+            '<div class="text-[11.5px] muted truncate">' + esc(spSub) + '</div>' +
+          '</div>' +
+        '</div>';
+
+      // Kolom Kiri Atas: Monitoring (PW) atau Progres (PC/PAC)
+      var monCard = (isPW && res.monitoring)
+        ? '<div class="card pad-card p-5 space-y-4">' +
+            '<div class="flex items-center justify-between gap-2"><h3 class="font-bold text-sm">' + esc(ui('monitoring_card_title')) + '</h3><button onclick="navigate(\'monitoring\')" class="text-xs font-semibold hover:underline" style="color:var(--p700);">' + esc(ui('monitoring_link_text')) + '</button></div>' +
+            '<div class="space-y-3.5">' + res.monitoring.items.map(function (it) {
+              return '<div class="space-y-1.5">' +
+                '<div class="flex items-center justify-between gap-2 text-xs">' +
+                  '<span class="font-semibold truncate">' + esc(it.name) + '</span>' +
+                  '<span class="flex items-center gap-2 shrink-0 text-[11px]"><span class="muted">' + it.total_count + ' Surat</span><span class="muted">|</span><span class="font-bold">' + it.active_percent + '% ACC</span>' + trendIcon + '</span>' +
+                '</div>' +
+                '<div class="h-2.5 rounded-full overflow-hidden" style="background:var(--soft-bg);"><div class="h-full rounded-full" style="width:' + it.bar_percent + '%; background:linear-gradient(90deg,var(--p900),var(--acc));"></div></div>' +
+              '</div>';
+            }).join('') + '</div></div>'
+        : '<div class="card pad-card p-5 space-y-3">' +
+            '<div class="flex items-center justify-between"><h3 class="font-bold text-sm">' + esc(ui('pc_progress_title')) + '</h3><button onclick="navigate(\'keluar\')" class="text-xs font-semibold hover:underline" style="color:var(--p700);">' + esc(ui('monitoring_link_text')) + '</button></div>' +
+            (res.recent_tracking.length ? res.recent_tracking.slice(0,5).map(function (s) {
+              return '<div onclick="openDetailModal(\'' + esc(s.surat_id) + '\')" class="soft-box p-3 flex items-center justify-between gap-2 cursor-pointer hover:opacity-90">' +
+                '<div class="min-w-0"><div class="text-xs font-bold truncate">' + esc(s.perihal) + '</div><div class="text-[11px] muted truncate">' + esc(s.no_surat) + '</div></div>' + statusBadge(s.status) + '</div>';
+            }).join('') : '<div class="text-xs muted text-center py-6">' + esc(ui('live_tracking_empty')) + '</div>') +
+          '</div>';
+
+      // Slot Antrean Tinjau (pengganti slot QR di foto)
+      var queueCard = '<div class="card pad-card p-5 space-y-3">' +
+        '<div class="flex items-center justify-between gap-2"><h3 class="font-bold text-sm">' + esc(ui('queue_title')) + '</h3><button onclick="navigate(\'disposisi\')" class="text-xs font-semibold hover:underline" style="color:var(--p700);">' + esc(ui('queue_link_text')) + '</button></div>' +
+        (res.antrean_tinjau.length
+          ? '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' + res.antrean_tinjau.map(function (s) {
+              return '<div onclick="openDetailModal(\'' + esc(s.surat_id) + '\')" class="soft-box p-3 flex items-start justify-between gap-2 cursor-pointer hover:opacity-90">' +
+                '<div class="min-w-0"><div class="text-xs font-bold truncate">' + esc(s.perihal) + '</div><div class="text-[11px] muted truncate">' + esc(s.direction === 'MASUK' ? s.sender_name : 'Ke: ' + s.recipient_name) + '</div></div>' + statusBadge(s.status) + '</div>';
+            }).join('') + '</div>'
+          : '<div class="soft-box p-4 flex items-center gap-3"><div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold shrink-0">✓</div><div><div class="text-xs font-bold">' + esc(ui('queue_empty_title')) + '</div><div class="text-[11px] muted">' + esc(ui('queue_empty_desc')) + '</div></div></div>') +
+      '</div>';
+
+      // Tabel Live Tracking dengan alur pill bertahap
+      var trackRows = res.recent_tracking.length
+        ? res.recent_tracking.map(function (s) {
+            return '<tr class="clickable" onclick="openDetailModal(\'' + esc(s.surat_id) + '\')">' +
+              '<td class="font-semibold whitespace-nowrap">' + esc(s.no_surat) + '</td>' +
+              '<td class="whitespace-nowrap">' + esc(s.direction === 'MASUK' ? s.sender_name : s.recipient_name) + '</td>' +
+              '<td class="max-w-[200px] truncate">' + esc(s.perihal) + '</td>' +
+              '<td class="min-w-[240px]">' + trackingFlowHtml(s.status) + '</td></tr>';
+          }).join('')
+        : '<tr><td colspan="4" class="text-center muted py-8 text-xs">' + esc(ui('live_tracking_empty')) + '</td></tr>';
+
+      var liveCard = '<div class="card overflow-hidden">' +
+        '<div class="px-5 py-3.5 border-b flex items-center justify-between gap-2" style="border-color:var(--border);">' +
+          '<h3 class="font-bold text-sm flex items-center gap-2">' + iconSvg('M21 21l-4.3-4.3M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0z', 15) + '<span>' + esc(ui('live_tracking_title')) + '</span></h3>' +
+          '<button onclick="navigate(\'arsip\')" class="text-xs font-semibold hover:underline" style="color:var(--p700);">' + esc(ui('live_tracking_link')) + '</button>' +
+        '</div>' +
+        '<div class="overflow-x-auto scroll-thin"><table class="tbl w-full"><thead><tr><th>No. Surat</th><th>Asal / Tujuan</th><th>Perihal</th><th>Status &amp; Progres</th></tr></thead><tbody>' + trackRows + '</tbody></table></div>' +
+      '</div>';
+
+      // Kolom Kanan: Donut Kategori + Agenda + Akses Cepat (hanya WA Gateway & Hubungi Admin)
+      var agList = res.agenda.length
+        ? res.agenda.slice(0,5).map(function (a) {
+            return '<div class="flex items-start justify-between gap-2 text-xs py-1">' +
+              '<div class="min-w-0 leading-relaxed"><span class="inline-block w-1.5 h-1.5 rounded-full mr-1.5 align-middle" style="background:var(--p700);"></span><b>' + esc(fmtShortDay(a.event_date)) + ':</b> <span>' + esc(a.title) + '</span>' + (a.location ? '<span class="muted text-[10.5px] block pl-3">' + esc(a.location) + '</span>' : '') + '</div>' +
+              (a.entity_id === state.user.entity_id ? '<button onclick="deleteAgenda(\'' + esc(a.agenda_id) + '\')" class="muted hover:text-red-500 text-xs px-1" title="Hapus">✕</button>' : '') +
+            '</div>';
+          }).join('')
+        : '<div class="text-xs muted py-3 text-center">' + esc(ui('agenda_empty')) + '</div>';
+
+      var waHref = waAdminHref();
+      var quickTiles =
+        '<div class="grid grid-cols-2 gap-2.5">' +
+          '<button type="button" onclick="openWaModal()" class="tile-btn p-3.5 flex flex-col items-center justify-center gap-1.5 text-center">' +
+            '<span class="w-8 h-8 rounded-lg kpi-icon-mint flex items-center justify-center">' + iconSvg('M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z', 17) + '</span>' +
+            '<span class="text-[11.5px] font-bold leading-tight">' + esc(ui('wa_card_title')) + '</span>' +
+            '<span class="text-[10px] muted">' + res.wa_status.active_numbers_count + ' no • ' + esc(res.wa_status.bot_mode) + '</span>' +
+          '</button>' +
+          (ui('admin_wa_enabled') && waHref
+            ? '<a href="' + esc(waHref) + '" target="_blank" rel="noopener" class="tile-btn p-3.5 flex flex-col items-center justify-center gap-1.5 text-center">' +
+                '<span class="w-8 h-8 rounded-lg bg-green-100 text-green-700 flex items-center justify-center">' + iconSvg('M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z', 16) + '</span>' +
+                '<span class="text-[11.5px] font-bold leading-tight">' + esc(ui('admin_wa_btn_text')) + '</span>' +
+                '<span class="text-[10px] text-green-700 font-semibold">Chat WA →</span>' +
+              '</a>'
+            : '<div class="tile-btn p-3.5 flex flex-col items-center justify-center gap-1 text-center opacity-70">' +
+                '<span class="text-[11px] font-bold">' + esc(ui('admin_wa_btn_text')) + '</span>' +
+                '<span class="text-[10px] muted">Belum diatur</span>' +
+              '</div>') +
+        '</div>';
+
+      var subMode = res.wa_status.bot_mode === 'LIVE' ? 'Notifikasi WA Aktif' : 'Notifikasi WA Simulasi';
+
+      document.getElementById('mainContent').innerHTML =
+        '<div class="space-y-4 fade-in">' +
+          '<div class="space-y-0.5">' +
+            '<h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">' + esc(ui('welcome_prefix')) + ' ' + esc(ui('app_short')) + ' ' + esc(state.user.entity_name) + '</h1>' +
+            '<p class="text-xs muted">' + esc(ui('welcome_sub_prefix')) + ' — ' + esc(state.user.entity_name) + ' • ' + esc(subMode) + '</p>' +
+          '</div>' +
+          kpiRow +
+          '<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">' +
+            '<div class="lg:col-span-8 space-y-4 min-w-0">' + monCard + queueCard + liveCard + '</div>' +
+            '<div class="lg:col-span-4 space-y-4 min-w-0">' +
+              '<div class="card pad-card p-5 space-y-3.5"><h3 class="font-bold text-sm">' + esc(ui('cat_chart_title')) + '</h3>' + buildDonutSvg(res.category_breakdown) + '</div>' +
+              '<div class="card pad-card p-5 space-y-3"><div class="flex items-center justify-between gap-2"><h3 class="font-bold text-sm flex items-center gap-2">' + iconSvg('M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', 15) + '<span>' + esc(ui('agenda_title')) + '</span></h3><button onclick="openAgendaModal()" class="text-[11.5px] font-bold" style="color:var(--p700);">' + esc(ui('agenda_add_btn')) + '</button></div><div class="divide-y" style="border-color:var(--border);">' + agList + '</div></div>' +
+              '<div class="card pad-card p-5 space-y-3"><h3 class="font-bold text-sm">' + esc(ui('quick_access_title')) + '</h3>' + quickTiles + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    /* ===================== SURAT / MONITORING / SP / TEMPLATE / PENGATURAN ===================== */
+    async function renderSuratPage(tabId) {
+      var meta = { masuk:{title:ui('masuk_title'),desc:ui('masuk_desc')}, keluar:{title:ui('keluar_title'),desc:ui('keluar_desc')}, disposisi:{title:ui('disposisi_title'),desc:ui('disposisi_desc')}, arsip:{title:ui('arsip_title'),desc:ui('arsip_desc')} }[tabId];
+      var f = state.suratFilters, res = await apiCall('listSurat', { tab:tabId.toUpperCase(), category:f.category, status:f.status, search:f.search });
+      var cats = state.categories.length ? state.categories : getCategories();
+      var rows = res.items.length ? res.items.map(function (s) {
+        return '<tr class="clickable" onclick="openDetailModal(\'' + esc(s.surat_id) + '\')">' +
+          '<td><span class="badge ' + (s.direction === 'MASUK' ? 'bg-sky-100 text-sky-800' : 'bg-emerald-100 text-emerald-800') + '">' + esc(s.direction) + '</span></td>' +
+          '<td class="font-semibold whitespace-nowrap">' + esc(s.no_surat) + '</td>' +
+          '<td class="max-w-[220px] truncate font-medium">' + esc(s.perihal) + '</td>' +
+          '<td class="whitespace-nowrap">' + esc(s.direction === 'MASUK' ? s.sender_name : s.recipient_name) + '</td>' +
+          '<td class="muted whitespace-nowrap">' + esc(s.category) + '</td>' +
+          '<td>' + statusBadge(s.status) + '</td>' +
+          '<td class="muted whitespace-nowrap">' + esc(fmtDate(s.tgl_surat || s.created_at)) + '</td></tr>';
+      }).join('') : '<tr><td colspan="7" class="text-center muted py-10 text-xs">' + esc(ui('surat_empty')) + '</td></tr>';
+
+      document.getElementById('mainContent').innerHTML = '<div class="space-y-4 fade-in">' +
+        '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><h1 class="text-lg font-extrabold">' + esc(meta.title) + '</h1><p class="text-xs muted">' + esc(meta.desc) + '</p></div><button onclick="openCreateSuratModal()" class="btn btn-primary shrink-0">+ ' + esc(ui('btn_create_surat')) + '</button></div>' +
+        '<div class="card p-4 space-y-4">' +
+          '<div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">' +
+            '<input class="inp sm:col-span-2" placeholder="Cari no. surat, perihal, instansi..." value="' + esc(f.search) + '" onchange="state.suratFilters.search=this.value.trim(); renderSuratPage(\'' + tabId + '\');" />' +
+            '<select class="inp" onchange="state.suratFilters.category=this.value; renderSuratPage(\'' + tabId + '\');">' + opt('','Semua Kategori',f.category) + cats.map(function (c) { return opt(c,c,f.category); }).join('') + '</select>' +
+            '<select class="inp" onchange="state.suratFilters.status=this.value; renderSuratPage(\'' + tabId + '\');">' + opt('','Semua Status',f.status) + ['DRAFT','TERKIRIM','DISPOSISI','ACC','REVISI'].map(function (x) { return opt(x,x,f.status); }).join('') + '</select>' +
+          '</div>' +
+          '<div class="overflow-x-auto scroll-thin"><table class="tbl w-full"><thead><tr><th>Arah</th><th>No. Surat</th><th>Perihal</th><th>Asal / Tujuan</th><th>Kategori</th><th>Status</th><th>Tanggal</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '</div></div>';
+    }
+
+    async function renderMonitoringPage() {
+      var res = await apiCall('getMonitoring');
+      document.getElementById('mainContent').innerHTML = '<div class="space-y-4 fade-in"><div><h1 class="text-lg font-extrabold">' + esc(ui('monitoring_title')) + '</h1><p class="text-xs muted">' + esc(ui('monitoring_desc')) + '</p></div>' +
+        '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">' + (res.monitoring.items || []).map(function (it) {
+          return '<div class="card p-5 space-y-3"><div class="font-bold text-sm">' + esc(it.name) + '</div>' +
+            '<div class="grid grid-cols-3 gap-2 text-center"><div class="soft-box p-2"><div class="text-lg font-extrabold">' + it.sent_count + '</div><div class="text-[10px] muted">Kirim</div></div>' +
+            '<div class="soft-box p-2"><div class="text-lg font-extrabold">' + it.received_count + '</div><div class="text-[10px] muted">Terima</div></div>' +
+            '<div class="soft-box p-2"><div class="text-lg font-extrabold">' + it.active_percent + '%</div><div class="text-[10px] muted">ACC</div></div></div>' +
+            '<div class="h-2 rounded-full overflow-hidden" style="background:var(--soft-bg);"><div class="h-full rounded-full" style="width:' + it.bar_percent + '%; background:linear-gradient(90deg,var(--p900),var(--acc));"></div></div></div>';
+        }).join('') + '</div></div>';
+    }
+
+    async function renderSpPage() {
+      var res = await apiCall('listSpArsip');
+      var rows = res.items.length ? res.items.map(function (sp) {
+        return '<tr><td class="font-semibold">' + esc(sp.entity_name) + '</td><td class="font-mono text-xs">' + esc(sp.no_sp) + '</td><td class="muted whitespace-nowrap">' + esc(sp.periode_mulai || '-') + ' s.d. ' + esc(sp.periode_selesai || '-') + '</td><td>' + statusBadge(sp.status_sp) + '</td>' +
+          '<td>' + (sp.pdf_preview_url ? '<a href="' + esc(safeUrl(sp.pdf_preview_url)) + '" target="_blank" rel="noopener" class="btn btn-outline btn-xs">Lihat PDF</a>' : '<span class="muted text-xs">' + esc(sp.pdf_name || '-') + '</span>') + '</td></tr>';
+      }).join('') : '<tr><td colspan="5" class="text-center muted py-8 text-xs">' + esc(ui('sp_empty')) + '</td></tr>';
+      document.getElementById('mainContent').innerHTML = '<div class="space-y-4 fade-in"><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><h1 class="text-lg font-extrabold">' + esc(ui('sp_title')) + '</h1><p class="text-xs muted">' + esc(ui('sp_desc')) + '</p></div><button onclick="openSpModal()" class="btn btn-primary shrink-0">+ Upload SP Baru</button></div>' +
+        '<div class="card overflow-x-auto scroll-thin"><table class="tbl w-full"><thead><tr><th>Organisasi</th><th>Nomor SP</th><th>Masa Berlaku</th><th>Status</th><th>Dokumen</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+    }
+
+    async function renderTemplatePage() {
+      var res = await apiCall('listTemplates');
+      var body = res.items.length ? '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">' + res.items.map(function (t) {
+        return '<div class="card p-5 flex flex-col justify-between gap-4"><div class="space-y-2"><div class="flex items-center justify-between"><span class="badge kpi-pill-mint">' + esc(t.category) + '</span><span class="badge kpi-pill-gray">' + esc(t.file_type) + '</span></div><div class="font-bold text-sm">' + esc(t.title) + '</div><p class="text-xs muted">' + esc(t.description || t.file_name) + '</p></div>' +
+          '<div class="flex gap-2">' + (t.preview_url ? '<a href="' + esc(safeUrl(t.preview_url)) + '" target="_blank" rel="noopener" class="btn btn-outline btn-xs flex-1">Preview</a>' : '') + (t.download_url ? '<a href="' + esc(safeUrl(t.download_url)) + '" target="_blank" rel="noopener" class="btn btn-primary btn-xs flex-1">Unduh</a>' : '<span class="text-[11px] muted">(Mode Demo)</span>') + '</div></div>';
+      }).join('') + '</div>' : '<div class="card p-10 text-center muted text-xs">' + esc(ui('template_empty')) + '</div>';
+      document.getElementById('mainContent').innerHTML = '<div class="space-y-4 fade-in"><div><h1 class="text-lg font-extrabold">' + esc(ui('template_title')) + '</h1><p class="text-xs muted">' + esc(ui('template_desc')) + '</p></div>' + body + '</div>';
+    }
+
+    async function renderPengaturanPage() {
+      var waRes = await apiCall('manageMyWaNumbers', { sub_action:'list' });
+      var waRows = waRes.items.length ? waRes.items.map(function (w) {
+        return '<div class="soft-box p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><div class="font-bold text-xs">' + esc(w.phone_e164) + (w.is_primary ? ' <span class="badge kpi-pill-mint ml-1">Utama</span>' : '') + '</div><div class="text-[11px] muted">' + esc(w.label_role) + '</div></div>' +
+          '<div class="flex flex-wrap items-center gap-3 text-[11px]">' +
+            '<label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" ' + (w.notif_masuk?'checked':'') + ' onchange="updateWaToggle(\'' + esc(w.wa_id) + '\',\'notif_masuk\',this.checked)" /> Masuk</label>' +
+            '<label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" ' + (w.notif_keluar?'checked':'') + ' onchange="updateWaToggle(\'' + esc(w.wa_id) + '\',\'notif_keluar\',this.checked)" /> Keluar</label>' +
+            '<label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" ' + (w.notif_status?'checked':'') + ' onchange="updateWaToggle(\'' + esc(w.wa_id) + '\',\'notif_status\',this.checked)" /> Status</label>' +
+            '<button onclick="removeWaNum(\'' + esc(w.wa_id) + '\')" class="text-red-500 font-bold">Hapus</button></div></div>';
+      }).join('') : '<div class="text-xs muted py-4 text-center">' + esc(ui('wa_empty')) + '</div>';
+
+      var waHref = waAdminHref();
+      document.getElementById('mainContent').innerHTML = '<div class="space-y-4 fade-in"><div><h1 class="text-lg font-extrabold">' + esc(ui('settings_title')) + '</h1><p class="text-xs muted">' + esc(ui('settings_desc')) + '</p></div>' +
+        '<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">' +
+          '<div class="card p-5 space-y-4"><h3 class="font-bold text-sm">Tampilan &amp; Aplikasi</h3>' +
+            '<div class="flex items-center justify-between"><span class="text-xs font-medium">Mode Gelap (Dark Mode)</span><label class="switch"><input type="checkbox" ' + (state.dark?'checked':'') + ' onchange="toggleDarkMode()" /><span class="switch-track"></span></label></div>' +
+            '<div class="flex items-center justify-between"><span class="text-xs font-medium">Tampilan Ringkas (Compact)</span><label class="switch"><input type="checkbox" ' + (state.compact?'checked':'') + ' onchange="toggleCompactMode()" /><span class="switch-track"></span></label></div>' +
+            '<div class="flex items-center justify-between"><span class="text-xs font-medium">Tutup Sidebar (Desktop)</span><label class="switch"><input type="checkbox" ' + (state.sbClosed?'checked':'') + ' onchange="toggleSidebar()" /><span class="switch-track"></span></label></div>' +
+            '<div class="flex items-center justify-between gap-2"><span class="text-xs font-medium">Bahasa</span><select class="inp w-36 py-1.5 text-xs" onchange="changeLanguage(this.value)">' + opt('id','Indonesia',state.lang) + opt('en','English',state.lang) + '</select></div>' +
+            '<div class="soft-box p-3.5 flex items-center justify-between gap-3"><div><div class="text-xs font-bold">' + esc(ui('pwa_install_title')) + '</div><div class="text-[11px] muted">' + esc(ui('pwa_install_desc')) + '</div></div><button onclick="triggerPwaInstall()" class="btn btn-primary btn-xs shrink-0">' + esc(ui('pwa_install_btn')) + '</button></div>' +
+            '<div class="flex flex-wrap gap-2"><button onclick="openApiConfigModal()" class="btn btn-outline btn-xs">Atur Koneksi Server</button>' + (ui('admin_wa_enabled') && waHref ? '<a href="' + esc(waHref) + '" target="_blank" rel="noopener" class="btn btn-wa btn-xs">' + esc(ui('admin_wa_btn_text')) + '</a>' : '') + '</div></div>' +
+          '<form onsubmit="submitChangePass(event)" class="card p-5 space-y-3 h-fit"><h3 class="font-bold text-sm">Akun &amp; Ganti Password</h3><div class="text-xs muted">Organisasi: <b style="color:var(--text);">' + esc(state.user.entity_name) + '</b><br>Email: <b style="color:var(--text);">' + esc(state.user.email) + '</b></div><div><label class="block text-xs font-semibold mb-1">Password Saat Ini</label><input id="cpCur" type="password" class="inp" required /></div><div><label class="block text-xs font-semibold mb-1">Password Baru (min. 6 karakter)</label><input id="cpNew" type="password" class="inp" minlength="6" required /></div><button type="submit" class="btn btn-primary w-full">Simpan Password Baru</button></form>' +
+        '</div>' +
+        '<div class="card p-5 space-y-4"><h3 class="font-bold text-sm">Multi-Nomor WhatsApp Notifikasi</h3>' +
+          '<form onsubmit="addWaNum(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5"><input id="newWaPhone" class="inp sm:col-span-2" placeholder="081234567890" required /><input id="newWaRole" class="inp" placeholder="Jabatan (mis. Wakil Sekre)" required /><button type="submit" class="btn btn-primary">+ Tambah WA</button></form>' +
+          '<div class="space-y-2">' + waRows + '</div></div></div>';
+    }
+
+    /* ===================== MODAL SURAT, DETAIL & UTILITAS LAIN ===================== */
+    function openCreateSuratModal() {
+      var cats = state.categories.length ? state.categories : getCategories();
+      var others = (state.directory || []).filter(function (e) { return e.entity_id !== state.user.entity_id; });
+      openModal(ui('btn_create_surat'), '<form onsubmit="submitSuratForm(event)" class="space-y-3.5">' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="block text-xs font-semibold mb-1">Jenis Pencatatan</label><select id="sfDir" class="inp" onchange="var x=this.value===\'MASUK_EKSTERNAL\'; document.getElementById(\'sfRecipWrap\').classList.toggle(\'hidden\',x); document.getElementById(\'sfSenderExtWrap\').classList.toggle(\'hidden\',!x);"><option value="KELUAR">Surat Keluar (Draf → Kirim)</option><option value="MASUK_EKSTERNAL">Catat Surat Masuk Eksternal</option></select></div>' +
+        '<div><label class="block text-xs font-semibold mb-1">Kategori</label><select id="sfCat" class="inp">' + cats.map(function (c) { return '<option value="'+esc(c)+'">'+esc(c)+'</option>'; }).join('') + '</select></div></div>' +
+        '<div id="sfRecipWrap"><label class="block text-xs font-semibold mb-1">Organisasi Tujuan</label><select id="sfRecip" class="inp" onchange="document.getElementById(\'sfRecipExt\').classList.toggle(\'hidden\',this.value!==\'EXTERNAL\')">' + others.map(function (e) { return '<option value="'+esc(e.entity_id)+'">'+esc(e.name)+' ('+esc(e.level)+')</option>'; }).join('') + '<option value="EXTERNAL">Instansi Eksternal (Ketik Manual)</option></select><input id="sfRecipExt" class="inp mt-2 hidden" placeholder="Nama instansi eksternal tujuan..." /></div>' +
+        '<div id="sfSenderExtWrap" class="hidden"><label class="block text-xs font-semibold mb-1">Nama Pengirim Eksternal</label><input id="sfSenderExt" class="inp" placeholder="Contoh: Kemenag DIY / Banom NU" /></div>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="block text-xs font-semibold mb-1">Nomor Surat (Manual)</label><input id="sfNo" class="inp" placeholder="001/PW/A/7354/XII/2026" required /></div><div><label class="block text-xs font-semibold mb-1">Tanggal Surat</label><input id="sfTgl" type="date" class="inp" value="'+new Date().toISOString().slice(0,10)+'" required /></div></div>' +
+        '<div><label class="block text-xs font-semibold mb-1">Perihal</label><input id="sfPerihal" class="inp" required /></div>' +
+        '<div><label class="block text-xs font-semibold mb-1">File Surat PDF (maks. '+state.maxPdfMb+' MB)</label><input id="sfPdf" type="file" accept=".pdf,application/pdf" class="inp text-xs" required /><p class="text-[11px] muted mt-1">'+esc(ui('surat_pdf_hint'))+'</p></div>' +
+        '<div><label class="block text-xs font-semibold mb-1">Catatan (Opsional)</label><textarea id="sfNote" class="inp" rows="2"></textarea></div>' +
+        '<button id="sfBtn" type="submit" class="btn btn-primary w-full">'+esc(ui('surat_save_btn'))+'</button></form>', 'max-w-lg');
+    }
+    async function submitSuratForm(e) {
+      e.preventDefault(); var file = document.getElementById('sfPdf').files[0]; if (!file) { toast('Pilih file PDF surat.','warn'); return; }
+      if (file.size > state.maxPdfMb * 1024 * 1024) { toast('Ukuran PDF melebihi '+state.maxPdfMb+' MB.','err'); return; }
+      var btn = document.getElementById('sfBtn'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Mengunggah...';
+      try {
+        var b64 = await fileToBase64(file);
+        var r = await apiCall('saveDraftSurat', { direction:document.getElementById('sfDir').value, category:document.getElementById('sfCat').value, recipient_entity_id:document.getElementById('sfRecip').value, recipient_external_name:document.getElementById('sfRecipExt').value.trim(), sender_external_name:document.getElementById('sfSenderExt').value.trim(), no_surat:document.getElementById('sfNo').value.trim(), tgl_surat:document.getElementById('sfTgl').value, perihal:document.getElementById('sfPerihal').value.trim(), catatan_kirim:document.getElementById('sfNote').value.trim(), pdf_name:file.name, pdf_base64:b64 });
+        toast(r.message,'ok'); closeModal(); await navigate(state.page);
+      } catch (err) { toast(err.message,'err'); } finally { btn.disabled = false; btn.textContent = ui('surat_save_btn'); }
+    }
+
+    async function openDetailModal(id) {
+      openModal('Memuat Detail Surat...', '<div class="py-10 text-center"><span class="spin" style="width:24px;height:24px;color:var(--p700);"></span></div>', 'max-w-3xl');
+      try { state.detailData = await apiCall('getSuratDetail', { surat_id:id }); state.detailTab = 'logs'; paintDetailModal(); }
+      catch (err) { closeModal(); toast(err.message,'err'); }
+    }
+    function paintDetailModal() {
+      var d = state.detailData, s = d.surat, eid = state.user.entity_id, isS = s.sender_entity_id === eid, isR = s.recipient_entity_id === eid;
+      var act = '';
+      if (isS && s.status === 'DRAFT') {
+        act = '<div class="soft-box p-3.5 space-y-2.5"><div class="text-xs font-bold">Kirim Surat ke '+esc(s.recipient_name)+'</div><input id="sendNoteInp" class="inp text-xs" placeholder="Catatan kirim (opsional)" value="'+esc(s.catatan_kirim||'')+'" /><button onclick="doSendSurat(\''+esc(s.surat_id)+'\')" class="btn btn-primary btn-xs">Kirim Surat &amp; Notif WA</button></div>';
+      } else if (isS && s.status === 'REVISI') {
+        act = '<form onsubmit="doResubmitRevision(event,\''+esc(s.surat_id)+'\')" class="soft-box p-3.5 space-y-2.5"><div class="text-xs font-bold text-amber-700">Surat Diminta Revisi — Unggah PDF Perbaikan</div><div class="text-[11px] muted">Catatan: '+esc(s.catatan_review||'-')+'</div><input id="revPdfInp" type="file" accept=".pdf,application/pdf" class="inp text-xs" required /><input id="revNoteInp" class="inp text-xs" placeholder="Catatan perbaikan..." required /><button type="submit" class="btn btn-primary btn-xs">Kirim Ulang PDF Revisi</button></form>';
+      } else if (isR && (s.status === 'TERKIRIM' || s.status === 'DISPOSISI')) {
+        act = '<div class="soft-box p-3.5 space-y-2.5"><div class="text-xs font-bold">Tinjau Surat Masuk</div><textarea id="rvNoteInp" class="inp text-xs" rows="2" placeholder="Catatan disposisi / alasan revisi (wajib untuk Revisi)"></textarea><div class="flex flex-wrap gap-2"><button onclick="doReviewSurat(\''+esc(s.surat_id)+'\',\'DISPOSISI\')" class="btn btn-outline btn-xs">Disposisi</button><button onclick="doReviewSurat(\''+esc(s.surat_id)+'\',\'ACC\')" class="btn btn-primary btn-xs">ACC Surat</button><button onclick="doReviewSurat(\''+esc(s.surat_id)+'\',\'REVISI\')" class="btn btn-soft-amber btn-xs">Minta Revisi</button></div></div>';
+      }
+      var tabHtml = state.detailTab === 'logs'
+        ? (d.logs.length ? d.logs.map(function (l) { return '<div class="soft-box p-2.5 text-xs flex justify-between gap-2"><div><b>'+esc(l.action)+'</b> — '+esc(l.note)+'<div class="text-[10px] muted">'+esc(l.actor_label)+'</div></div><span class="text-[10px] muted shrink-0">'+esc(fmtDateTime(l.created_at))+'</span></div>'; }).join('') : '<div class="text-xs muted py-3 text-center">Belum ada log.</div>')
+        : (d.revisi_logs.length ? d.revisi_logs.map(function (r) { return '<div class="soft-box p-3 text-xs space-y-1"><div class="flex justify-between"><b>Revisi ke-'+r.revisi_ke+'</b>'+statusBadge(r.status_revisi)+'</div><div>Catatan: '+esc(r.catatan_revisi)+'</div>'+(r.catatan_perbaikan?'<div class="text-emerald-700">Perbaikan: '+esc(r.catatan_perbaikan)+'</div>':'')+'<div class="flex gap-3 pt-1 text-[11px]">'+(r.old_pdf_preview_url?'<a class="underline" target="_blank" rel="noopener" href="'+esc(safeUrl(r.old_pdf_preview_url))+'">PDF Lama</a>':'<span class="muted">Lama: '+esc(r.old_pdf_name)+'</span>')+(r.new_pdf_preview_url?'<a class="underline font-bold" target="_blank" rel="noopener" href="'+esc(safeUrl(r.new_pdf_preview_url))+'">PDF Baru</a>':'')+'</div></div>'; }).join('') : '<div class="text-xs muted py-3 text-center">Belum ada riwayat revisi.</div>');
+      var preview = s.pdf_preview_url ? '<iframe src="'+esc(safeUrl(s.pdf_preview_url))+'" class="w-full h-64 rounded-xl border" style="border-color:var(--border);" loading="lazy"></iframe>' : '<div class="soft-box p-4 text-center text-xs muted">Pratinjau PDF aktif saat terhubung ke server live. File: <b>'+esc(s.pdf_name)+'</b></div>';
+
+      openModal(s.no_surat + ' — ' + s.perihal, '<div class="space-y-4">' +
+        '<div class="flex flex-wrap items-center gap-2">' + trackingFlowHtml(s.status) + '<span class="badge kpi-pill-gray">'+esc(s.category)+'</span><span class="badge kpi-pill-gray">v'+(s.pdf_version||1)+'</span>' + (s.pdf_download_url?'<a href="'+esc(safeUrl(s.pdf_download_url))+'" target="_blank" rel="noopener" class="btn btn-outline btn-xs ml-auto">Unduh PDF</a>':'') + '</div>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs soft-box p-3"><div><span class="muted">Pengirim:</span> <b>'+esc(s.sender_name)+'</b></div><div><span class="muted">Penerima:</span> <b>'+esc(s.recipient_name)+'</b></div><div><span class="muted">Tanggal:</span> '+esc(fmtDate(s.tgl_surat))+'</div><div><span class="muted">Catatan:</span> '+esc(s.catatan_kirim||'-')+'</div></div>' +
+        act + preview +
+        '<div class="flex gap-2 border-b pb-2" style="border-color:var(--border);"><button onclick="state.detailTab=\'logs\'; paintDetailModal();" class="btn btn-xs '+(state.detailTab==='logs'?'btn-primary':'btn-outline')+'">Riwayat ('+d.logs.length+')</button><button onclick="state.detailTab=\'revisi\'; paintDetailModal();" class="btn btn-xs '+(state.detailTab==='revisi'?'btn-primary':'btn-outline')+'">Log Revisi ('+d.revisi_logs.length+')</button></div>' +
+        '<div class="space-y-2">'+tabHtml+'</div></div>', 'max-w-3xl');
+    }
+    async function doSendSurat(sid) { try { var r = await apiCall('sendSurat',{surat_id:sid,catatan_kirim:(document.getElementById('sendNoteInp')||{}).value||''}); toast(r.message,'ok'); closeModal(); await navigate(state.page); } catch (err) { toast(err.message,'err'); } }
+    async function doReviewSurat(sid, dec) {
+      var note = (document.getElementById('rvNoteInp')||{}).value||''; if (dec==='REVISI' && !note.trim()) { toast('Alasan revisi wajib diisi.','warn'); return; }
+      try { var r = await apiCall('reviewSurat',{surat_id:sid,decision:dec,note:note.trim()}); toast(r.message,'ok'); closeModal(); await navigate(state.page); } catch (err) { toast(err.message,'err'); }
+    }
+    async function doResubmitRevision(e, sid) {
+      e.preventDefault(); var f = document.getElementById('revPdfInp').files[0]; if (!f) return;
+      try { var r = await apiCall('resubmitRevision',{surat_id:sid,pdf_name:f.name,pdf_base64:await fileToBase64(f),catatan_perbaikan:document.getElementById('revNoteInp').value.trim()}); toast(r.message,'ok'); closeModal(); await navigate(state.page); } catch (err) { toast(err.message,'err'); }
+    }
+
+    async function openWaModal() {
+      var r = await apiCall('manageMyWaNumbers', { sub_action:'list' });
+      var list = r.items.length ? r.items.map(function (w) { return '<div class="soft-box p-2.5 flex justify-between text-xs"><b>'+esc(w.phone_e164)+'</b><span class="muted">'+esc(w.label_role)+'</span></div>'; }).join('') : '<div class="text-xs muted text-center py-4">'+esc(ui('wa_empty'))+'</div>';
+      openModal(ui('wa_modal_title'), '<div class="space-y-4"><p class="text-xs muted leading-relaxed">'+esc(ui('wa_modal_desc'))+'</p><div class="space-y-2">'+list+'</div><div class="flex justify-end"><button onclick="closeModal(); navigate(\'pengaturan\');" class="btn btn-primary btn-xs">Kelola Nomor WA</button></div></div>');
+    }
+    function openSpModal() {
+      var isPW = state.user.role_level === 'PW';
+      openModal('Upload Arsip SP', '<form onsubmit="submitSpForm(event)" class="space-y-3">' + (isPW?'<div><label class="block text-xs font-semibold mb-1">Organisasi</label><select id="spEnt" class="inp">'+state.directory.map(function (e) { return '<option value="'+esc(e.entity_id)+'">'+esc(e.name)+'</option>'; }).join('')+'</select></div>':'') + '<div><label class="block text-xs font-semibold mb-1">Nomor SP</label><input id="spNo" class="inp" required /></div><div class="grid grid-cols-2 gap-3"><div><label class="block text-xs font-semibold mb-1">Mulai</label><input id="spStart" type="date" class="inp" required /></div><div><label class="block text-xs font-semibold mb-1">Selesai</label><input id="spEnd" type="date" class="inp" required /></div></div><div><label class="block text-xs font-semibold mb-1">File PDF SP</label><input id="spPdf" type="file" accept=".pdf,application/pdf" class="inp text-xs" required /></div><button type="submit" class="btn btn-primary w-full">Simpan Arsip SP</button></form>');
+    }
+    async function submitSpForm(e) {
+      e.preventDefault(); var f = document.getElementById('spPdf').files[0]; if (!f) return;
+      try { var s = document.getElementById('spEnt'); var r = await apiCall('uploadSpArsip',{entity_id:s?s.value:'',no_sp:document.getElementById('spNo').value.trim(),periode_mulai:document.getElementById('spStart').value,periode_selesai:document.getElementById('spEnd').value,pdf_name:f.name,pdf_base64:await fileToBase64(f)}); toast(r.message,'ok'); closeModal(); await renderSpPage(); } catch (err) { toast(err.message,'err'); }
+    }
+    function openAgendaModal() {
+      var isPW = state.user.role_level === 'PW';
+      openModal('Tambah Agenda Kesekretariatan', '<form onsubmit="submitAgendaForm(event)" class="space-y-3"><div><label class="block text-xs font-semibold mb-1">Judul Agenda</label><input id="agTitle" class="inp" required /></div><div class="grid grid-cols-2 gap-3"><div><label class="block text-xs font-semibold mb-1">Tanggal</label><input id="agDate" type="date" class="inp" required /></div><div><label class="block text-xs font-semibold mb-1">Lokasi</label><input id="agLoc" class="inp" /></div></div>'+(isPW?'<label class="flex items-center gap-2 text-xs cursor-pointer"><input id="agShare" type="checkbox" checked /> Bagikan ke semua PC &amp; PAC</label>':'')+'<button type="submit" class="btn btn-primary w-full">Simpan Agenda</button></form>');
+    }
+    async function submitAgendaForm(e) {
+      e.preventDefault(); var sh = document.getElementById('agShare');
+      try { await apiCall('manageAgenda',{sub_action:'create',title:document.getElementById('agTitle').value.trim(),event_date:document.getElementById('agDate').value,location:document.getElementById('agLoc').value.trim(),is_shared_pw:sh?sh.checked:false}); toast('Agenda ditambahkan.','ok'); closeModal(); await renderDashboard(); } catch (err) { toast(err.message,'err'); }
+    }
+    async function deleteAgenda(id) { if (!confirm('Hapus agenda ini?')) return; try { await apiCall('manageAgenda',{sub_action:'delete',agenda_id:id}); toast('Agenda dihapus.','ok'); await renderDashboard(); } catch (err) { toast(err.message,'err'); } }
+    async function addWaNum(e) { e.preventDefault(); try { await apiCall('manageMyWaNumbers',{sub_action:'add',phone:document.getElementById('newWaPhone').value.trim(),label_role:document.getElementById('newWaRole').value.trim()}); toast('Nomor WA ditambahkan.','ok'); await renderPengaturanPage(); } catch (err) { toast(err.message,'err'); } }
+    async function updateWaToggle(id, f, v) { var p = {sub_action:'update',wa_id:id}; p[f]=v; try { await apiCall('manageMyWaNumbers',p); toast('Preferensi notif diperbarui.','ok'); } catch (err) { toast(err.message,'err'); } }
+    async function removeWaNum(id) { if (!confirm('Hapus nomor WA ini?')) return; try { await apiCall('manageMyWaNumbers',{sub_action:'remove',wa_id:id}); toast('Nomor WA dihapus.','ok'); await renderPengaturanPage(); } catch (err) { toast(err.message,'err'); } }
+    async function submitChangePass(e) { e.preventDefault(); try { var r = await apiCall('updateProfile',{current_password:document.getElementById('cpCur').value,new_password:document.getElementById('cpNew').value}); toast(r.message,'ok'); e.target.reset(); } catch (err) { toast(err.message,'err'); } }
+
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); state.deferredInstall = e; });
+    async function triggerPwaInstall() {
+      if (state.deferredInstall) { state.deferredInstall.prompt(); await state.deferredInstall.userChoice.catch(function(){}); state.deferredInstall = null; }
+      else toast('Di Chrome Android pilih menu ⋮ → Install aplikasi. Di Safari iPhone tekan Bagikan → Tambah ke Layar Utama.', 'warn');
+    }
+
+    /* ===================== BOOTSTRAP ===================== */
+    (async function init() {
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(function(){});
+      applyThemeAndMeta(); addRegWaRow('Sekretaris', true); if (isDemo()) loadDemoStore();
+      try {
+        var boot = await apiCall('getPublicBootstrap'); ingestBootstrap(boot);
+        if (boot.maintenance_mode) { showMaintenanceView(); return; }
+      } catch (e) { syncAuthTexts(); }
+      if (state.token) {
+        try { var me = await apiCall('getSessionMe'); state.user = me.user; ingestBootstrap(me); await enterApp(); return; }
+        catch (e) { state.token = ''; lsDel('siap_token'); }
+      }
+      showAuthView();
+    })();
+  </script>
+</body>
+</html>
