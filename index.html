@@ -223,9 +223,32 @@
             <div id="regFullBox" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-medium"></div>
             <div id="regFieldsWrap" class="space-y-3.5">
               <div><label id="lblRegEntity" class="block text-xs font-semibold mb-1"></label><select id="regEntity" class="inp" required></select><p id="hintRegEntity" class="text-[11px] muted mt-1"></p></div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label id="lblRegEmail" class="block text-xs font-semibold mb-1"></label><input id="regEmail" type="email" class="inp" required /></div>
-                <div><label id="lblRegPass" class="block text-xs font-semibold mb-1"></label><input id="regPass" type="password" class="inp" minlength="6" placeholder="Min. 6 karakter" required /></div>
+              <div>
+                <label id="lblRegEmail" class="block text-xs font-semibold mb-1"></label>
+                <input id="regEmail" type="email" class="inp" required autocomplete="email" />
+              </div>
+              <div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label id="lblRegPass" class="block text-xs font-semibold mb-1"></label>
+                    <div class="relative">
+                      <input id="regPass" type="password" class="inp" style="padding-right:38px;" minlength="6" placeholder="Min. 6 karakter" autocomplete="new-password" oninput="checkRegPassMatch()" required />
+                      <button type="button" onclick="togglePassVis('regPass', this)" class="absolute inset-y-0 right-0 px-2.5 flex items-center muted hover:opacity-80" title="Lihat password" aria-label="Lihat password">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <label for="regPassConfirm" class="block text-xs font-semibold mb-1">Konfirmasi Password</label>
+                    <div class="relative">
+                      <input id="regPassConfirm" type="password" class="inp" style="padding-right:38px;" minlength="6" placeholder="Ulangi password" autocomplete="new-password" oninput="checkRegPassMatch()" required />
+                      <button type="button" onclick="togglePassVis('regPassConfirm', this)" class="absolute inset-y-0 right-0 px-2.5 flex items-center muted hover:opacity-80" title="Lihat password" aria-label="Lihat password">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div id="regPassMatchHint" class="hidden"></div>
               </div>
               <div class="soft-box p-3 space-y-2.5">
                 <div class="flex items-center justify-between gap-2"><div id="lblRegWaTitle" class="text-xs font-bold"></div><button type="button" onclick="addRegWaRow('Pengurus',false)" class="text-[11px] font-bold" style="color:var(--p700);">+ Tambah WA</button></div>
@@ -911,19 +934,57 @@
       var c = btn.parentElement.querySelector('input[type="radio"]').checked; btn.parentElement.remove();
       if (c && box.firstElementChild) box.firstElementChild.querySelector('input[type="radio"]').checked = true;
     }
+       function togglePassVis(inputId, btn) {
+      var inp = document.getElementById(inputId);
+      if (!inp) return;
+      var show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.title = show ? 'Sembunyikan password' : 'Lihat password';
+      btn.setAttribute('aria-label', btn.title);
+      btn.innerHTML = show
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    }
+    function checkRegPassMatch() {
+      var p1 = document.getElementById('regPass').value;
+      var p2 = document.getElementById('regPassConfirm').value;
+      var hint = document.getElementById('regPassMatchHint');
+      if (!hint) return;
+      if (!p2) {
+        hint.className = 'hidden';
+        hint.textContent = '';
+        return;
+      }
+      if (p1 === p2) {
+        hint.className = 'badge kpi-pill-mint mt-1.5';
+        hint.textContent = '✓ Password cocok';
+      } else {
+        hint.className = 'badge bg-red-100 text-red-700 mt-1.5';
+        hint.textContent = '✕ Konfirmasi password belum sama';
+      }
+    }
     async function handleRegisterSubmit(e) {
       e.preventDefault();
+      var pass = document.getElementById('regPass').value;
+      var passConfirm = document.getElementById('regPassConfirm').value;
+      if (pass !== passConfirm) {
+        checkRegPassMatch();
+        toast('Konfirmasi password tidak sama.', 'warn');
+        document.getElementById('regPassConfirm').focus();
+        return;
+      }
       var waNums = Array.prototype.slice.call(document.getElementById('regWaList').children).map(function (r) {
         return { phone:r.querySelector('.reg-wa-phone').value.trim(), label_role:r.querySelector('.reg-wa-role').value.trim(), is_primary:r.querySelector('input[type="radio"]').checked };
       });
       var btn = document.getElementById('regBtn'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Memproses...';
       try {
-        var r = await apiCall('registerAccount', { entity_id:document.getElementById('regEntity').value, email:document.getElementById('regEmail').value.trim(), password:document.getElementById('regPass').value, wa_numbers:waNums });
+        var r = await apiCall('registerAccount', { entity_id:document.getElementById('regEntity').value, email:document.getElementById('regEmail').value.trim(), password:pass, wa_numbers:waNums });
         state.pendingOtp = { user_id:r.user_id, email:document.getElementById('regEmail').value.trim() };
         document.getElementById('authTabs').classList.add('hidden'); document.getElementById('registerForm').classList.add('hidden'); document.getElementById('otpBox').classList.remove('hidden');
         document.getElementById('otpPhoneHint').textContent = r.primary_phone || ''; document.getElementById('otpCode').value = ''; toast(r.message || 'OTP dikirim.','ok');
       } catch (err) { toast(err.message,'err'); } finally { btn.disabled = false; btn.textContent = ui('reg_btn'); }
     }
+
     async function handleVerifyOtpSubmit(e) {
       e.preventDefault(); if (!state.pendingOtp) return;
       var btn = document.getElementById('otpVerifyBtn'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Verifikasi...';
