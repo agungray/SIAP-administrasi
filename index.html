@@ -267,11 +267,11 @@
               <p id="otpPhoneHint" class="text-xs font-bold"></p>
             </div>
             <div id="otpBotGuideBox" class="hidden soft-box p-3.5 text-center space-y-2.5">
-              <div class="text-[11px] font-semibold leading-relaxed">
+              <div id="otpBotGuideText" class="text-[11px] font-semibold leading-relaxed">
                 Chat ke <b>WA Bot SIAP</b> terlebih dahulu agar bot dapat membalas kode OTP ke nomor Anda:
               </div>
               <div class="flex justify-center">
-                <img id="otpBotQrImg" src="" alt="QR Code WA Bot" class="w-36 h-36 rounded-xl bg-white p-1.5 border shadow-sm" style="border-color:var(--border);" />
+                <img id="otpBotQrImg" src="" alt="QR Code WA Bot" class="w-40 h-40 object-contain rounded-xl bg-white p-1.5 border shadow-sm" style="border-color:var(--border);" />
               </div>
               <a id="otpBotWaLink" href="#" target="_blank" rel="noopener" class="btn btn-wa btn-xs w-full">
                 Chat WA Bot Sekarang (wa.me)
@@ -436,6 +436,9 @@
       reg_btn: 'Daftar & Kirim OTP WhatsApp',
       otp_title: 'Verifikasi OTP WhatsApp',
       otp_desc: 'Kode 6 digit telah dikirim ke nomor utama',
+      otp_bot_guide_text: 'Chat ke WA Bot SIAP terlebih dahulu agar bot dapat membalas kode OTP ke nomor Anda:',
+      otp_bot_btn_text: 'Chat WA Bot Sekarang (wa.me)',
+      otp_bot_prefill: 'Halo Bot SIAP PW IPNU DIY, mohon kirim kode OTP verifikasi akun ({email}).',
       otp_btn: 'Verifikasi OTP',
       otp_resend_btn: 'Kirim ulang OTP',
       otp_back_btn: 'Kembali ke Login',
@@ -520,6 +523,7 @@
       page: 'dashboard',
       ui: Object.assign({}, DEFAULT_UI),
       logoData: '',
+      botQrData: '',
       adminWaPhone: '',
       botWaPhone: '',
       botMode: 'SIMULASI',
@@ -854,6 +858,7 @@
     function ingestBootstrap(data) {
       if (data.ui_config) state.ui = Object.assign({}, DEFAULT_UI, data.ui_config);
       if (data.ui_logo_data !== undefined) state.logoData = data.ui_logo_data || '';
+      if (data.ui_bot_qr_data !== undefined) state.botQrData = data.ui_bot_qr_data || '';
       if (data.admin_wa_phone !== undefined) state.adminWaPhone = data.admin_wa_phone || '';
       if (data.bot_wa_phone !== undefined) state.botWaPhone = data.bot_wa_phone || '';
       if (data.bot_mode) state.botMode = String(data.bot_mode).toUpperCase();
@@ -1002,15 +1007,30 @@
       if (!box) return;
       var ph = String(botPhoneRaw || state.botWaPhone || state.adminWaPhone || '').replace(/\D/g, '');
       if (ph.indexOf('0') === 0) ph = '62' + ph.slice(1);
-      if (!ph) {
+      var customQr = safeLogoSrc(state.botQrData);
+
+      if (!ph && !customQr) {
         box.classList.add('hidden');
         return;
       }
-      var text = 'Halo Bot SIAP PW IPNU DIY, mohon kirim kode OTP verifikasi akun' + (email ? ' (' + email + ')' : '') + '.';
-      var waUrl = 'https://wa.me/' + ph + '?text=' + encodeURIComponent(text);
-      var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=' + encodeURIComponent(waUrl);
-      document.getElementById('otpBotQrImg').src = qrUrl;
-      document.getElementById('otpBotWaLink').href = waUrl;
+
+      document.getElementById('otpBotGuideText').textContent = ui('otp_bot_guide_text');
+      var linkEl = document.getElementById('otpBotWaLink');
+      linkEl.textContent = ui('otp_bot_btn_text');
+
+      var waUrl = '';
+      if (ph) {
+        var rawPrefill = String(ui('otp_bot_prefill') || DEFAULT_UI.otp_bot_prefill);
+        var text = rawPrefill.replace(/\{email\}/g, email || '-');
+        waUrl = 'https://wa.me/' + ph + '?text=' + encodeURIComponent(text);
+        linkEl.href = waUrl;
+        linkEl.classList.remove('hidden');
+      } else {
+        linkEl.classList.add('hidden');
+      }
+
+      var qrSrc = customQr || ('https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=' + encodeURIComponent(waUrl));
+      document.getElementById('otpBotQrImg').src = qrSrc;
       box.classList.remove('hidden');
     }
 
