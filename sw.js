@@ -1,11 +1,11 @@
-/* Service Worker — SIAP PW IPNU DIY (v2) */
-const CACHE_NAME = 'siap-ipnu-diy-v2';
+/* Service Worker — SIAP PW IPNU DIY (v3) */
+const CACHE_NAME = 'siap-ipnu-diy-v3';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
+  './icons/icon-192.png',
+  './icons/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -20,7 +20,9 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(
+        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+      ))
       .then(() => self.clients.claim())
   );
 });
@@ -31,17 +33,18 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // JANGAN cache API Google Apps Script, redirect Googleusercontent, atau Drive preview
+  // JANGAN cache request ke Google Apps Script, Drive, Meta API, maupun generator QR dinamis
   if (
     url.hostname.includes('script.google.com') ||
     url.hostname.includes('script.googleusercontent.com') ||
     url.hostname.includes('drive.google.com') ||
-    url.hostname.includes('graph.facebook.com')
+    url.hostname.includes('graph.facebook.com') ||
+    url.hostname.includes('api.qrserver.com')
   ) {
     return;
   }
 
-  // Navigasi / HTML: Network-first agar update di Vercel langsung terbaca
+  // Navigasi / HTML: Network-first agar pembaruan UI/CMS dari Vercel & GAS langsung terbaca
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/') {
     event.respondWith(
       fetch(req)
