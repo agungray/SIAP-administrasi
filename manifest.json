@@ -1,23 +1,23 @@
 {
   "name": "SIAP PW IPNU DIY — Administrasi Persuratan",
   "short_name": "SIAP IPNU",
-  "description": "Sistem Istimewa Administrasi Persuratan PW, PC, dan PAC IPNU DIY dengan notifikasi WhatsApp otomatis.",
-  "lang": "id",
-  "start_url": "./",
+  "description": "Sistem Istimewa Administrasi Persuratan PW IPNU DIY & PC/PAC se-DIY",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#064E3B",
-  "theme_color": "#064E3B",
+  "background_color": "#F3F6F5",
+  "theme_color": "#00563F",
+  "lang": "id-ID",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "./icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "icon-512.png",
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
