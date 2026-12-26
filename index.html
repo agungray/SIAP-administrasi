@@ -87,6 +87,8 @@
     .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border); }
     .btn-outline:hover:not(:disabled) { background: var(--soft-bg); }
     .btn-soft-amber { background: #FEF3C7; color: #92400E; border-color: #FDE68A; }
+    .btn-danger { background: #DC2626; color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #B91C1C; }
     .btn-xs { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
     .badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 600; white-space: nowrap; }
     .nav-btn {
@@ -264,6 +266,17 @@
               <p id="otpDesc" class="text-xs muted"></p>
               <p id="otpPhoneHint" class="text-xs font-bold"></p>
             </div>
+            <div id="otpBotGuideBox" class="hidden soft-box p-3.5 text-center space-y-2.5">
+              <div class="text-[11px] font-semibold leading-relaxed">
+                Chat ke <b>WA Bot SIAP</b> terlebih dahulu agar bot dapat membalas kode OTP ke nomor Anda:
+              </div>
+              <div class="flex justify-center">
+                <img id="otpBotQrImg" src="" alt="QR Code WA Bot" class="w-36 h-36 rounded-xl bg-white p-1.5 border shadow-sm" style="border-color:var(--border);" />
+              </div>
+              <a id="otpBotWaLink" href="#" target="_blank" rel="noopener" class="btn btn-wa btn-xs w-full">
+                Chat WA Bot Sekarang (wa.me)
+              </a>
+            </div>
             <form onsubmit="handleVerifyOtpSubmit(event)" class="space-y-3">
               <input id="otpCode" class="inp text-center text-xl font-extrabold tracking-[0.35em]" maxlength="6" placeholder="000000" required />
               <button id="otpVerifyBtn" type="submit" class="btn btn-primary w-full py-2.5"></button>
@@ -315,7 +328,7 @@
 
     <!-- KONTEN KANAN -->
     <div class="flex-1 min-w-0 flex flex-col">
-      <!-- Topbar Putih Seperti Foto -->
+      <!-- Topbar -->
       <header class="topbar-surface sticky top-0 z-20 border-b px-4 lg:px-6 h-16 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 flex-1 min-w-0">
           <button type="button" onclick="toggleSidebar()" class="p-2 rounded-lg border shrink-0 hover:opacity-80" style="border-color:var(--border); background:var(--surface);" title="Buka / Tutup Sidebar" aria-label="Buka atau tutup sidebar">
@@ -508,6 +521,7 @@
       ui: Object.assign({}, DEFAULT_UI),
       logoData: '',
       adminWaPhone: '',
+      botWaPhone: '',
       botMode: 'SIMULASI',
       maxPdfMb: 5,
       directory: [],
@@ -615,6 +629,24 @@
     }
     function closeModal() { var r = document.getElementById('modalRoot'); r.classList.add('hidden'); r.classList.remove('flex'); r.innerHTML = ''; }
     document.getElementById('modalRoot').addEventListener('click', function (e) { if (e.target === e.currentTarget) closeModal(); });
+
+    function confirmModal(title, message, onConfirm) {
+      openModal(title,
+        '<div class="space-y-4">' +
+          '<p class="text-xs leading-relaxed">' + esc(message) + '</p>' +
+          '<div class="flex justify-end gap-2">' +
+            '<button type="button" onclick="closeModal()" class="btn btn-outline btn-xs">Batal</button>' +
+            '<button type="button" id="confirmModalYesBtn" class="btn btn-danger btn-xs">Ya, Hapus</button>' +
+          '</div>' +
+        '</div>',
+        'max-w-sm'
+      );
+      document.getElementById('confirmModalYesBtn').onclick = function () {
+        closeModal();
+        if (typeof onConfirm === 'function') onConfirm();
+      };
+    }
+
     function fileToBase64(file) {
       return new Promise(function (resolve, reject) {
         var r = new FileReader(); r.onload = function () { resolve(String(r.result || '')); }; r.onerror = function () { reject(new Error('Gagal membaca file.')); }; r.readAsDataURL(file);
@@ -713,11 +745,11 @@
       function wDir(s) { return Object.assign({}, s, { direction: s.recipient_entity_id === eid ? 'MASUK' : 'KELUAR' }); }
 
       switch (p.action) {
-        case 'getPublicBootstrap': return { ok:true, ui_config:DEFAULT_UI, ui_logo_data:'', admin_wa_phone:'6281234567890', bot_mode:'SIMULASI', max_pdf_mb:5, otp_ttl_minutes:10, registration_open:true, maintenance_mode:false, categories:getCategories() };
+        case 'getPublicBootstrap': return { ok:true, ui_config:DEFAULT_UI, ui_logo_data:'', admin_wa_phone:'6281234567890', bot_wa_phone:'6281234567890', bot_mode:'SIMULASI', max_pdf_mb:5, otp_ttl_minutes:10, registration_open:true, maintenance_mode:false, categories:getCategories() };
         case 'getAvailableEntities': return { ok:true, entities:db.entities.slice(2), full:false, registration_open:true, admin_wa_phone:'6281234567890' };
-        case 'registerAccount': return { ok:true, user_id:'DEMO-REG', primary_phone:'6281****890', mode:'SIMULASI', message:'Mode Demo: gunakan OTP 123456.' };
+        case 'registerAccount': return { ok:true, user_id:'DEMO-REG', primary_phone:'6281****890', bot_wa_phone:'6281234567890', mode:'SIMULASI', message:'Mode Demo: gunakan OTP 123456.' };
         case 'verifyOtp': return { ok:true, message:'OTP Demo berhasil! Di mode live akun menunggu ACC Admin.' };
-        case 'resendOtp': return { ok:true, message:'OTP Demo dikirim ulang (123456).' };
+        case 'resendOtp': return { ok:true, bot_wa_phone:'6281234567890', message:'OTP Demo dikirim ulang (123456).' };
         case 'login': var tid = p.demo_eid || 'PW_DIY'; return { ok:true, token:'DEMO_TOK_'+tid, user:buildUser(tid), ui_config:DEFAULT_UI, ui_logo_data:'', admin_wa_phone:'6281234567890', max_pdf_mb:5 };
         case 'logout': return { ok:true };
         case 'getSessionMe': var se = String(p.token || '').replace('DEMO_TOK_','') || 'PW_DIY'; return { ok:true, user:buildUser(entMap[se] ? se : 'PW_DIY'), ui_config:DEFAULT_UI, ui_logo_data:'', admin_wa_phone:'6281234567890', bot_mode:'SIMULASI', max_pdf_mb:5 };
@@ -823,6 +855,7 @@
       if (data.ui_config) state.ui = Object.assign({}, DEFAULT_UI, data.ui_config);
       if (data.ui_logo_data !== undefined) state.logoData = data.ui_logo_data || '';
       if (data.admin_wa_phone !== undefined) state.adminWaPhone = data.admin_wa_phone || '';
+      if (data.bot_wa_phone !== undefined) state.botWaPhone = data.bot_wa_phone || '';
       if (data.bot_mode) state.botMode = String(data.bot_mode).toUpperCase();
       if (data.max_pdf_mb) state.maxPdfMb = Number(data.max_pdf_mb) || 5;
       if (!lsGet('siap_lang') && state.ui.default_lang) state.lang = state.ui.default_lang;
@@ -934,7 +967,7 @@
       var c = btn.parentElement.querySelector('input[type="radio"]').checked; btn.parentElement.remove();
       if (c && box.firstElementChild) box.firstElementChild.querySelector('input[type="radio"]').checked = true;
     }
-       function togglePassVis(inputId, btn) {
+    function togglePassVis(inputId, btn) {
       var inp = document.getElementById(inputId);
       if (!inp) return;
       var show = inp.type === 'password';
@@ -956,13 +989,31 @@
         return;
       }
       if (p1 === p2) {
-        hint.className = 'badge kpi-pill-mint mt-1.5';
-        hint.textContent = '✓ Password Verified';
+        hint.className = 'text-[11px] text-emerald-600 font-semibold mt-1';
+        hint.textContent = '✓ Password cocok';
       } else {
-        hint.className = 'badge bg-red-100 text-red-700 mt-1.5';
+        hint.className = 'text-[11px] text-red-600 font-semibold mt-1';
         hint.textContent = '✕ Konfirmasi password belum sama';
       }
     }
+
+    function renderOtpBotGuide(botPhoneRaw, email) {
+      var box = document.getElementById('otpBotGuideBox');
+      if (!box) return;
+      var ph = String(botPhoneRaw || state.botWaPhone || state.adminWaPhone || '').replace(/\D/g, '');
+      if (ph.indexOf('0') === 0) ph = '62' + ph.slice(1);
+      if (!ph) {
+        box.classList.add('hidden');
+        return;
+      }
+      var text = 'Halo Bot SIAP PW IPNU DIY, mohon kirim kode OTP verifikasi akun' + (email ? ' (' + email + ')' : '') + '.';
+      var waUrl = 'https://wa.me/' + ph + '?text=' + encodeURIComponent(text);
+      var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=' + encodeURIComponent(waUrl);
+      document.getElementById('otpBotQrImg').src = qrUrl;
+      document.getElementById('otpBotWaLink').href = waUrl;
+      box.classList.remove('hidden');
+    }
+
     async function handleRegisterSubmit(e) {
       e.preventDefault();
       var pass = document.getElementById('regPass').value;
@@ -978,10 +1029,14 @@
       });
       var btn = document.getElementById('regBtn'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Memproses...';
       try {
-        var r = await apiCall('registerAccount', { entity_id:document.getElementById('regEntity').value, email:document.getElementById('regEmail').value.trim(), password:pass, wa_numbers:waNums });
-        state.pendingOtp = { user_id:r.user_id, email:document.getElementById('regEmail').value.trim() };
+        var regEmailVal = document.getElementById('regEmail').value.trim();
+        var r = await apiCall('registerAccount', { entity_id:document.getElementById('regEntity').value, email:regEmailVal, password:pass, wa_numbers:waNums });
+        if (r.bot_wa_phone) state.botWaPhone = r.bot_wa_phone;
+        state.pendingOtp = { user_id:r.user_id, email:regEmailVal };
         document.getElementById('authTabs').classList.add('hidden'); document.getElementById('registerForm').classList.add('hidden'); document.getElementById('otpBox').classList.remove('hidden');
-        document.getElementById('otpPhoneHint').textContent = r.primary_phone || ''; document.getElementById('otpCode').value = ''; toast(r.message || 'OTP dikirim.','ok');
+        document.getElementById('otpPhoneHint').textContent = r.primary_phone || ''; document.getElementById('otpCode').value = '';
+        renderOtpBotGuide(r.bot_wa_phone, regEmailVal);
+        toast(r.message || 'OTP dikirim.','ok');
       } catch (err) { toast(err.message,'err'); } finally { btn.disabled = false; btn.textContent = ui('reg_btn'); }
     }
 
@@ -991,7 +1046,15 @@
       try { var r = await apiCall('verifyOtp', { user_id:state.pendingOtp.user_id, email:state.pendingOtp.email, otp_code:document.getElementById('otpCode').value.trim() }); toast(r.message,'ok'); backFromOtp(); }
       catch (err) { toast(err.message,'err'); } finally { btn.disabled = false; btn.textContent = ui('otp_btn'); }
     }
-    async function handleResendOtp() { if (!state.pendingOtp) return; try { var r = await apiCall('resendOtp', { user_id:state.pendingOtp.user_id }); toast(r.message,'ok'); } catch (err) { toast(err.message,'err'); } }
+    async function handleResendOtp() {
+      if (!state.pendingOtp) return;
+      try {
+        var r = await apiCall('resendOtp', { user_id:state.pendingOtp.user_id });
+        if (r.bot_wa_phone) state.botWaPhone = r.bot_wa_phone;
+        renderOtpBotGuide(r.bot_wa_phone, state.pendingOtp.email);
+        toast(r.message,'ok');
+      } catch (err) { toast(err.message,'err'); }
+    }
     function backFromOtp() { state.pendingOtp = null; switchAuthTab('login'); }
     async function handleLoginSubmit(e) {
       e.preventDefault();
@@ -1001,8 +1064,11 @@
         state.token = r.token; state.user = r.user; lsSet('siap_token', r.token); ingestBootstrap(r); await enterApp();
       } catch (err) {
         if (err.code === 'PENDING_OTP' && err.data && err.data.user_id) {
-          state.pendingOtp = { user_id:err.data.user_id, email:document.getElementById('loginEmail').value.trim() };
+          var loginEmailVal = document.getElementById('loginEmail').value.trim();
+          if (err.data.bot_wa_phone) state.botWaPhone = err.data.bot_wa_phone;
+          state.pendingOtp = { user_id:err.data.user_id, email:loginEmailVal };
           document.getElementById('authTabs').classList.add('hidden'); document.getElementById('loginForm').classList.add('hidden'); document.getElementById('otpBox').classList.remove('hidden');
+          renderOtpBotGuide(err.data.bot_wa_phone, loginEmailVal);
         }
         toast(err.message,'err');
       } finally { btn.disabled = false; btn.textContent = ui('login_btn'); }
@@ -1120,7 +1186,7 @@
         '<div class="flex-1 min-w-0 space-y-2">' + leg + '</div></div>';
     }
 
-    /* ===================== DASHBOARD SEPERTI FOTO (TANPA QR) ===================== */
+    /* ===================== DASHBOARD ===================== */
     async function renderDashboard() {
       var res = await apiCall('getDashboard');
       if (res.ui_config) state.ui = Object.assign({}, DEFAULT_UI, res.ui_config);
@@ -1140,7 +1206,6 @@
       var spark = '<svg width="72" height="24" viewBox="0 0 72 24" class="shrink-0 opacity-90"><path d="M2 19 C12 19 14 11 24 13 C34 15 38 7 48 11 C56 14 60 4 70 6" fill="none" stroke="var(--p700)" stroke-width="2.4" stroke-linecap="round"/></svg>';
       var trendIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0A8761" stroke-width="2.2" class="shrink-0"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>';
 
-      // 4 KPI Cards
       var kpiRow =
         '<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">' +
           '<div class="card pad-card p-4 flex flex-col justify-between gap-3">' +
@@ -1165,7 +1230,6 @@
           '</div>' +
         '</div>';
 
-      // Kolom Kiri Atas: Monitoring (PW) atau Progres (PC/PAC)
       var monCard = (isPW && res.monitoring)
         ? '<div class="card pad-card p-5 space-y-4">' +
             '<div class="flex items-center justify-between gap-2"><h3 class="font-bold text-sm">' + esc(ui('monitoring_card_title')) + '</h3><button onclick="navigate(\'monitoring\')" class="text-xs font-semibold hover:underline" style="color:var(--p700);">' + esc(ui('monitoring_link_text')) + '</button></div>' +
@@ -1186,7 +1250,6 @@
             }).join('') : '<div class="text-xs muted text-center py-6">' + esc(ui('live_tracking_empty')) + '</div>') +
           '</div>';
 
-      // Slot Antrean Tinjau (pengganti slot QR di foto)
       var queueCard = '<div class="card pad-card p-5 space-y-3">' +
         '<div class="flex items-center justify-between gap-2"><h3 class="font-bold text-sm">' + esc(ui('queue_title')) + '</h3><button onclick="navigate(\'disposisi\')" class="text-xs font-semibold hover:underline" style="color:var(--p700);">' + esc(ui('queue_link_text')) + '</button></div>' +
         (res.antrean_tinjau.length
@@ -1197,7 +1260,6 @@
           : '<div class="soft-box p-4 flex items-center gap-3"><div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold shrink-0">✓</div><div><div class="text-xs font-bold">' + esc(ui('queue_empty_title')) + '</div><div class="text-[11px] muted">' + esc(ui('queue_empty_desc')) + '</div></div></div>') +
       '</div>';
 
-      // Tabel Live Tracking dengan alur pill bertahap
       var trackRows = res.recent_tracking.length
         ? res.recent_tracking.map(function (s) {
             return '<tr class="clickable" onclick="openDetailModal(\'' + esc(s.surat_id) + '\')">' +
@@ -1216,7 +1278,6 @@
         '<div class="overflow-x-auto scroll-thin"><table class="tbl w-full"><thead><tr><th>No. Surat</th><th>Asal / Tujuan</th><th>Perihal</th><th>Status &amp; Progres</th></tr></thead><tbody>' + trackRows + '</tbody></table></div>' +
       '</div>';
 
-      // Kolom Kanan: Donut Kategori + Agenda + Akses Cepat (hanya WA Gateway & Hubungi Admin)
       var agList = res.agenda.length
         ? res.agenda.slice(0,5).map(function (a) {
             return '<div class="flex items-start justify-between gap-2 text-xs py-1">' +
@@ -1437,10 +1498,30 @@
       e.preventDefault(); var sh = document.getElementById('agShare');
       try { await apiCall('manageAgenda',{sub_action:'create',title:document.getElementById('agTitle').value.trim(),event_date:document.getElementById('agDate').value,location:document.getElementById('agLoc').value.trim(),is_shared_pw:sh?sh.checked:false}); toast('Agenda ditambahkan.','ok'); closeModal(); await renderDashboard(); } catch (err) { toast(err.message,'err'); }
     }
-    async function deleteAgenda(id) { if (!confirm('Hapus agenda ini?')) return; try { await apiCall('manageAgenda',{sub_action:'delete',agenda_id:id}); toast('Agenda dihapus.','ok'); await renderDashboard(); } catch (err) { toast(err.message,'err'); } }
+    function deleteAgenda(id) {
+      confirmModal('Hapus Agenda', 'Apakah Anda yakin ingin menghapus agenda ini?', async function () {
+        try {
+          await apiCall('manageAgenda', { sub_action: 'delete', agenda_id: id });
+          toast('Agenda dihapus.', 'ok');
+          await renderDashboard();
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      });
+    }
     async function addWaNum(e) { e.preventDefault(); try { await apiCall('manageMyWaNumbers',{sub_action:'add',phone:document.getElementById('newWaPhone').value.trim(),label_role:document.getElementById('newWaRole').value.trim()}); toast('Nomor WA ditambahkan.','ok'); await renderPengaturanPage(); } catch (err) { toast(err.message,'err'); } }
     async function updateWaToggle(id, f, v) { var p = {sub_action:'update',wa_id:id}; p[f]=v; try { await apiCall('manageMyWaNumbers',p); toast('Preferensi notif diperbarui.','ok'); } catch (err) { toast(err.message,'err'); } }
-    async function removeWaNum(id) { if (!confirm('Hapus nomor WA ini?')) return; try { await apiCall('manageMyWaNumbers',{sub_action:'remove',wa_id:id}); toast('Nomor WA dihapus.','ok'); await renderPengaturanPage(); } catch (err) { toast(err.message,'err'); } }
+    function removeWaNum(id) {
+      confirmModal('Hapus Nomor WhatsApp', 'Apakah Anda yakin ingin menghapus nomor WhatsApp ini dari daftar notifikasi?', async function () {
+        try {
+          await apiCall('manageMyWaNumbers', { sub_action: 'remove', wa_id: id });
+          toast('Nomor WA dihapus.', 'ok');
+          await renderPengaturanPage();
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      });
+    }
     async function submitChangePass(e) { e.preventDefault(); try { var r = await apiCall('updateProfile',{current_password:document.getElementById('cpCur').value,new_password:document.getElementById('cpNew').value}); toast(r.message,'ok'); e.target.reset(); } catch (err) { toast(err.message,'err'); } }
 
     window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); state.deferredInstall = e; });
