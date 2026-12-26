@@ -1,5 +1,5 @@
-/* Service Worker — SIAP PW IPNU DIY (v3) */
-const CACHE_NAME = 'siap-ipnu-diy-v3';
+/* Service Worker — SIAP PW IPNU DIY (v4) */
+const CACHE_NAME = 'siap-ipnu-diy-v4';
 const APP_SHELL = [
   './',
   './index.html',
